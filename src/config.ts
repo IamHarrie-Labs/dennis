@@ -1,0 +1,58 @@
+import { existsSync, readFileSync } from "node:fs";
+
+// Load .env for local development (a Sprite gets its settings from the service definition).
+if (existsSync(".env")) {
+  for (const line of readFileSync(".env", "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined && m[2] !== "") process.env[m[1]] = m[2];
+  }
+}
+
+const env = (k: string, d = "") => process.env[k] ?? d;
+
+export const IN_SPRITE = existsSync("/.sprite");
+
+export type Mode = "gateway" | "direct" | "standin";
+
+function detectMode(): Mode {
+  const forced = env("COURT_MODE");
+  if (forced === "gateway" || forced === "direct" || forced === "standin") return forced;
+  if (IN_SPRITE) return "gateway";
+  if (env("ANTHROPIC_API_KEY") || env("OLLAMA_API_KEY") || env("OPENROUTER_API_KEY")) return "direct";
+  return "standin";
+}
+
+export const config = {
+  mode: detectMode(),
+  port: Number(env("PORT", "8080")),
+  publicUrl: env("PUBLIC_URL", "http://localhost:8080"),
+  dbPath: env("DB_PATH", "data/court.db"),
+  keys: {
+    github: env("GITHUB_TOKEN"),
+    anthropic: env("ANTHROPIC_API_KEY"),
+    ollama: env("OLLAMA_API_KEY"),
+    openrouter: env("OPENROUTER_API_KEY"),
+    typesafe: env("TYPESAFE_API_KEY"),
+  },
+  typesafeBaseUrl: env("TYPESAFE_BASE_URL"),
+  photon: { projectId: env("PHOTON_PROJECT_ID"), projectSecret: env("PHOTON_PROJECT_SECRET") },
+  /** The iMessage number people text, shown on the site. */
+  dennisLine: env("DENNIS_LINE"),
+  /** Sprites API token for vault Sprites. Leave empty to use a Custom API connector named "sprites". */
+  spritesToken: env("SPRITES_TOKEN"),
+  elevenlabs: { key: env("ELEVENLABS_API_KEY"), voiceId: env("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb") },
+  pinecone: { key: env("PINECONE_API_KEY"), indexHost: env("PINECONE_INDEX_HOST") },
+  apifyToken: env("APIFY_TOKEN"),
+  /** Demo controls (hold court now, advance a day). On by default so judges can try it. */
+  demoControls: env("DEMO_CONTROLS", "on") !== "off",
+  models: {
+    hale: env("JUDGE_HALE_MODEL", "claude-opus-5-5"),
+    mercy: env("JUDGE_MERCY_MODEL", "gpt-oss:120b"),
+    ledger: env("JUDGE_LEDGER_MODEL", "openai/gpt-oss-120b"),
+    chiefProvider: env("CHIEF_JUSTICE_PROVIDER", "anthropic") as Provider,
+    chief: env("CHIEF_JUSTICE_MODEL", "claude-opus-5-5"),
+    crier: env("CRIER_MODEL", "claude-opus-5-5"),
+  },
+};
+
+export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "github" | "elevenlabs" | "apify" | "sprites";

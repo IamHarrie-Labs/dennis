@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "court", "runtimeExecutable": "npx", "runtimeArgs": ["tsx", "scripts/offline.ts"], "port": 8080 }
+  ]
+}

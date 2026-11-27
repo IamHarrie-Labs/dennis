@@ -1,0 +1,91 @@
+process.env.COURT_MODE = "standin";
+process.env.DB_PATH = "data/test.db";
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { allowedVerdicts, checkCites, clampVerdict } from "../src/court/guardrails.ts";
+import { measure } from "../src/court/bailiff.ts";
+import { runTrial } from "../src/court/trial.ts";
+import { parseDefendant } from "../src/court/session.ts";
+import { OPEN_COURT_TERMS, type CourtEvent, type Dossier, type Metrics } from "../src/court/types.ts";
+
+function dossier(m: Partial<Metrics>): Dossier {
+  return {
+    defendant: { login: "octo", name: null, avatarUrl: "", profileUrl: "" },
+    repo: { fullName: "octo/novel", url: "", description: null, language: "TypeScript", stars: 0 },
+    window: { since: "2026-11-20T00:00:00Z", until: "2026-11-27T00:00:00Z" },
+    terms: OPEN_COURT_TERMS,
+    metrics: {
+      commits: 0, activeDays: 0, activeDayList: [], rawLines: 0, qualifyingLines: 0, excludedFiles: 0,
+      filesChanged: 0, lowEffortMessages: 0, whitespaceOnlyCommits: 0, reverts: 0, testsTouched: false,
+      docsTouched: false, othersCommits: 0, merges: 0, lastPushAt: null, ...m,
+    },
+    exhibits: [
+      { id: "E1", title: "The repository", summary: "x" },
+      { id: "E2", title: "The terms", summary: "x" },
+      { id: "E3", title: "The commit ledger", summary: "x" },
+      { id: "E4", title: "Lines of real work", summary: "x" },
+    ],
+  };
+}
+
+test("citations of exhibits that do not exist are struck", () => {
+  const r = checkCites(["E1", "e3", "[E4]", "E9", "Exhibit Z"], dossier({}));
+  assert.deepEqual(r.kept, ["E1", "E3", "E4"]);
+  assert.deepEqual(r.struck, ["E9", "EXHIBIT Z"]);
+});
+
+test("no work means the only possible verdict is default", () => {
+  const d = dossier({});
+  assert.deepEqual(allowedVerdicts(d), ["default"]);
+  const c = clampVerdict("paid", d);
+  assert.equal(c.verdict, "default");
+  assert.match(c.overridden!, /cannot find "paid"/);
+});
+
+test("meeting the terms rules out default", () => {
+  const d = dossier({ commits: 6, activeDays: 4, qualifyingLines: 400 });
+  assert.equal(clampVerdict("default", d).verdict, "partial");
+  assert.equal(clampVerdict("paid", d).overridden, null);
+});
+
+test("falling short rules out paid", () => {
+  const d = dossier({ commits: 1, activeDays: 1, qualifyingLines: 900 });
+  assert.equal(clampVerdict("paid", d).verdict, "partial");
+});
+
+test("lockfiles and whitespace-only commits do not count as real work", () => {
+  const commits = [
+    { sha: "a", author: { login: "octo" }, parents: [], commit: { message: "wip", author: { name: "o", date: "2026-11-21T10:00:00Z" } },
+      files: [{ filename: "package-lock.json", additions: 5000, deletions: 0, status: "modified", patch: "+x" },
+              { filename: "src/a.ts", additions: 10, deletions: 2, status: "modified", patch: "+const a = 1;\n-const b = 2;" }] },
+    { sha: "b", author: { login: "octo" }, parents: [], commit: { message: "Reformat the parser", author: { name: "o", date: "2026-11-22T10:00:00Z" } },
+      files: [{ filename: "src/b.ts", additions: 2, deletions: 2, status: "modified", patch: "+  foo();\n+bar();\n-foo();\n-  bar();" }] },
+  ];
+  const m = measure(commits, commits, 0, null);
+  assert.equal(m.qualifyingLines, 12);
+  assert.equal(m.excludedFiles, 1);
+  assert.equal(m.whitespaceOnlyCommits, 1);
+  assert.equal(m.lowEffortMessages, 1);
+  assert.equal(m.activeDays, 2);
+});
+
+test("defendant input is parsed and validated", () => {
+  assert.deepEqual(parseDefendant("https://github.com/octo/novel/"), { login: "octo", repo: "novel" });
+  assert.deepEqual(parseDefendant("@octo"), { login: "octo", repo: undefined });
+  assert.equal(parseDefendant("../etc/passwd"), null);
+  assert.equal(parseDefendant("a b"), null);
+});
+
+test("a full stand-in trial runs every round in order", async () => {
+  const events: CourtEvent[] = [];
+  await runTrial(dossier({ commits: 2, activeDays: 1, qualifyingLines: 40, lowEffortMessages: 2 }), (e) => events.push(e));
+  const types = events.map((e) => e.type);
+  assert.equal(types.filter((t) => t === "opening").length, 3);
+  assert.equal(types.filter((t) => t === "rebuttal").length, 3);
+  assert.equal(types.filter((t) => t === "vote").length, 3);
+  assert.ok(types.indexOf("ruling") > types.lastIndexOf("vote"));
+  assert.equal(types.at(-1), "proclamation");
+  const ruling = events.find((e) => e.type === "ruling");
+  assert.ok(ruling && ruling.type === "ruling" && ruling.ruling.verdict !== "paid");
+});
