@@ -76,7 +76,8 @@ Free models get rate-limited and sometimes return malformed answers. A model tha
 | Anthropic | The Chief Justice and Dennis (Claude Sonnet 5.5) | Sprites connector |
 | Anthropic, OpenAI, Ollama, TypeSafe | Any role, by setting its provider | Sprites connector |
 | Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
-| ElevenLabs | Dennis's voice | Sprites connector |
+| Fish Audio | Dennis's voice note on every trial (free model) | Sprites Custom API connector |
+| ElevenLabs | Alternative voice | Sprites connector, optional |
 | Apify | Fact-checks excuses with a web search (starts an Actor run and polls it) | Sprites connector |
 | Pinecone | Remembers excuses as precedent. The index creates itself, with built-in text embeddings. | Sprites connector |
 | Photon | Dennis's iMessage line | Project ID and secret |
@@ -130,6 +131,7 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 - The server connects to Photon and stays connected, reconnecting when the stream drops.
 - Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
 - Excuse hearings with live AI: the bench voted, Claude ruled, code marked the day excused, and the ruling was stored in Pinecone through its connector as precedent for the next hearing.
+- Dennis's voice: Fish Audio generates a voice note for every trial through a Custom API connector, and it plays on the trial page. Without a voice service, a "Hear Dennis" button reads the proclamation with the browser's own voice.
 - Fact-checked hearings: Apify searched the web through its connector, and the Chief Justice used the result to overrule a bench that had voted to accept a false excuse.
 
 **Verified locally with scripted judges:**
@@ -138,6 +140,6 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 
 **Not yet verified:**
 - An iMessage round trip. The server is connected to Photon, but no test text has reached it yet: the test iPhone was sending from an email address while iMessage activated its phone number, and Photon's free shared line only accepts phone numbers.
-- The hired pen and voice notes (ElevenLabs). ElevenLabs isn't connected on the live Sprite yet.
+- The hired pen.
 
 Every scripted ("demo") result is labelled on the page.
