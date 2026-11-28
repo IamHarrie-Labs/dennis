@@ -122,13 +122,14 @@ Checked on the live Sprite:
 - Excuses with live models: the family voted, Dennis decided, code marked the day excused, and the excuse went into Pinecone for next time.
 - Fact-checked excuses: Apify searched the web, and Dennis used the result to overrule a family that had voted to believe a half-true excuse about a Cloudflare outage.
 - Dennis's voice note from Fish Audio, playing on the page.
+- A real promise on this repo: a vault Sprite was created with the repo cloned in (checkpoint "Collateral locked"), and when Dennis called the day "kept it", a second checkpoint ("Paid Sat 28 Nov") saved it.
+- "Done for you": on a missed day Dennis opened a draft pull request on a private test repo, with the work drafted on its own branch.
 - Demo pages: promises, checks and Dennis's messages, with a pretend vault.
 - The server connects to Photon and reconnects when the connection drops.
 
 Checked locally with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser; and private pages return "not found" without the owner's session or share link.
 
 Not checked yet:
-- A full iMessage round trip. The server is connected to Photon, but no test text has reached it: the test iPhone was sending from an email address while iMessage activated its number, and Photon's free shared line only takes phone numbers.
-- The "done for you" pull request.
+- A full iMessage round trip. The server is connected to Photon, but Photon's free shared line only delivers to numbers enrolled in the project, and the test phone was enrolled by email. A text to it came back with "Target not allowed for this project".
 
 Every scripted ("demo") answer is labelled on the page.
