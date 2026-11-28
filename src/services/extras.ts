@@ -63,15 +63,32 @@ export async function describePhoto(bytes: Buffer, mime: string, promise: string
 // ---------------------------------------------------------------- the fact-checker (Apify)
 
 /** Searches the web for a checkable claim in an excuse. Returns a short finding or null. */
+// The Sprites Apify connector supports starting an Actor run, polling it, and reading its dataset
+// (not the one-shot run-sync endpoint), so the fact-checker starts a run and waits up to a minute.
 export async function factCheck(claim: string): Promise<string | null> {
   if (!(await available("apify"))) return null;
-  const res = await connectorFetch("apify", "/v2/acts/apify~rag-web-browser/run-sync-get-dataset-items?timeout=60", {
+  const json = async <T>(path: string, init?: RequestInit): Promise<T> => {
+    const r = await connectorFetch("apify", path, init);
+    if (!r.ok) throw new Error(`Apify ${path.split("?")[0]} ${r.status}: ${(await r.text()).slice(0, 120)}`);
+    return (await r.json()) as T;
+  };
+  type Run = { data?: { id: string; status: string; defaultDatasetId: string } };
+  const started = await json<Run>("/v2/actors/apify~rag-web-browser/runs?timeout=60&memory=1024", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query: claim.slice(0, 200), maxResults: 2, outputFormats: ["markdown"] }),
   });
-  if (!res.ok) throw new Error(`Apify ${res.status}`);
-  const items = (await res.json()) as Array<{ metadata?: { title?: string; url?: string }; markdown?: string }>;
+  let run = started.data;
+  if (!run) throw new Error("Apify did not start the search");
+  const deadline = Date.now() + 75_000;
+  while (!["SUCCEEDED", "FAILED", "ABORTED", "TIMED-OUT"].includes(run.status)) {
+    if (Date.now() > deadline) return "The fact-checker ran out of time before the search finished.";
+    await new Promise((r) => setTimeout(r, 3000));
+    run = (await json<Run>(`/v2/actor-runs/${run.id}`)).data ?? run;
+  }
+  if (run.status !== "SUCCEEDED") return "The fact-checker's web search did not finish.";
+  const items = await json<Array<{ metadata?: { title?: string; url?: string }; markdown?: string }>>(
+    `/v2/datasets/${run.defaultDatasetId}/items?clean=true&limit=2`);
   if (!items.length) return "The fact-checker searched the web and found nothing relevant.";
   return items.slice(0, 2).map((i) =>
     `${i.metadata?.title ?? "A page"} (${i.metadata?.url ?? "no address"}): ${(i.markdown ?? "").replace(/\s+/g, " ").slice(0, 280)}`,
