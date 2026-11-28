@@ -47,13 +47,17 @@ export const config = {
   /** Demo controls (hold court now, advance a day). On by default so judges can try it. */
   demoControls: env("DEMO_CONTROLS", "on") !== "off",
   models: {
+    // Every role names a provider and a model, so the court runs on whichever connectors are connected.
+    haleProvider: env("JUDGE_HALE_PROVIDER", "anthropic") as Provider,
     hale: env("JUDGE_HALE_MODEL", "claude-opus-5-5"),
+    mercyProvider: env("JUDGE_MERCY_PROVIDER", "ollama") as Provider,
     mercy: env("JUDGE_MERCY_MODEL", "gpt-oss:120b"),
     /** Sprites connectors include OpenAI and TypeSafe but not OpenRouter, so Ledger defaults to OpenAI. */
     ledgerProvider: env("JUDGE_LEDGER_PROVIDER", "openai") as Provider,
     ledger: env("JUDGE_LEDGER_MODEL", ({ openai: "gpt-5-mini", openrouter: "openai/gpt-oss-120b", ollama: "deepseek-v3.1:671b" } as Record<string, string>)[env("JUDGE_LEDGER_PROVIDER", "openai")] ?? "gpt-5-mini"),
     chiefProvider: env("CHIEF_JUSTICE_PROVIDER", "anthropic") as Provider,
     chief: env("CHIEF_JUSTICE_MODEL", "claude-opus-5-5"),
+    crierProvider: env("CRIER_PROVIDER", "anthropic") as Provider,
     crier: env("CRIER_MODEL", "claude-opus-5-5"),
   },
 };

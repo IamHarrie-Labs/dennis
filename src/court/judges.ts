@@ -17,7 +17,7 @@ export const JUDGES: Judge[] = [
     id: "hale",
     name: "Judge Hale",
     title: "the Hanging Judge",
-    provider: "anthropic",
+    provider: config.models.haleProvider,
     model: () => config.models.hale,
     lean: -1,
     temperament:
@@ -29,7 +29,7 @@ export const JUDGES: Judge[] = [
     id: "mercy",
     name: "Judge Mercy",
     title: "the Soft Touch",
-    provider: "ollama",
+    provider: config.models.mercyProvider,
     model: () => config.models.mercy,
     lean: 1,
     temperament:

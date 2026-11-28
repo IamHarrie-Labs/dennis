@@ -11,7 +11,7 @@ const HEADLINES = { paid: "DEBT PAID IN FULL", partial: "PARTIAL PAYMENT RECEIVE
 export async function proclaim(d: Dossier, ruling: Ruling, votes: Array<{ judge: string; vote: Vote }>) {
   const tally = votes.map((v) => `${v.judge}: ${v.vote.position} ("${v.vote.reason}")`).join("\n");
   return ask({
-    provider: "anthropic",
+    provider: config.models.crierProvider,
     model: config.models.crier,
     schema: ProclamationSchema,
     system:

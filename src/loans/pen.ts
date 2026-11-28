@@ -14,7 +14,7 @@ const DraftSchema = z.object({
 
 export async function hirePen(repo: string, day: string, promise: string, owed: number, recentMessages: string[]): Promise<string> {
   const draft = await ask({
-    provider: "anthropic",
+    provider: config.models.crierProvider,
     model: config.models.crier,
     schema: DraftSchema,
     system:
