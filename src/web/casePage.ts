@@ -105,9 +105,13 @@ const CLIENT_JS = String.raw`
   let spoken = "";
   function crierVoice() {
     const voices = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
-    const prefer = [/daniel/i, /uk english male/i, /george/i, /ryan/i, /arthur/i, /guy/i, /david/i, /mark/i, /male/i, /en-gb/i];
-    for (const re of prefer) { const v = voices.find((x) => re.test(x.name) || re.test(x.lang)); if (v) return v; }
-    return voices[0] || null;
+    // Natural (neural) voices first: Edge's "Online (Natural)" voices, Apple's premium and enhanced voices.
+    const natural = voices.filter((v) => /natural|neural|premium|enhanced/i.test(v.name));
+    const pick = (list, res) => { for (const re of res) { const v = list.find((x) => re.test(x.name)); if (v) return v; } return null; };
+    return pick(natural, [/ryan/i, /thomas/i, /guy/i, /christopher/i, /eric/i, /andrew/i, /brian/i, /daniel/i, /william/i])
+      || natural.find((v) => /en-gb/i.test(v.lang)) || natural[0]
+      || pick(voices, [/daniel/i, /arthur/i, /uk english male/i, /google uk english/i, /george/i, /ryan/i, /mark/i, /david/i])
+      || voices[0] || null;
   }
   function placeAudio() {
     const slot = $("audio-slot");
@@ -120,7 +124,8 @@ const CLIENT_JS = String.raw`
       if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
       const u = new SpeechSynthesisUtterance(spoken);
       const v = crierVoice(); if (v) u.voice = v;
-      u.rate = 0.92; u.pitch = 0.75;
+      // Pitch-shifting makes synthetic voices sound worse, so keep it natural and just slow down a touch.
+      u.rate = 0.95; u.pitch = 1;
       u.onstart = () => { btn.innerHTML = "&#9632; Stop"; btn.setAttribute("aria-pressed", "true"); };
       u.onend = u.onerror = () => { btn.innerHTML = "&#128264; Hear Dennis"; btn.setAttribute("aria-pressed", "false"); };
       speechSynthesis.cancel();
