@@ -42,7 +42,7 @@ export const config = {
   /** Sprites API token for vault Sprites. Leave empty to use a Custom API connector named "sprites". */
   spritesToken: env("SPRITES_TOKEN"),
   elevenlabs: { key: env("ELEVENLABS_API_KEY"), voiceId: env("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb") },
-  pinecone: { key: env("PINECONE_API_KEY"), indexHost: env("PINECONE_INDEX_HOST") },
+  pinecone: { key: env("PINECONE_API_KEY"), indexHost: env("PINECONE_INDEX_HOST"), index: env("PINECONE_INDEX", "dennis-precedents") },
   apifyToken: env("APIFY_TOKEN"),
   /** Demo controls (hold court now, advance a day). On by default so judges can try it. */
   demoControls: env("DEMO_CONTROLS", "on") !== "off",
@@ -62,4 +62,4 @@ export const config = {
   },
 };
 
-export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "openai" | "github" | "elevenlabs" | "apify" | "sprites";
+export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "openai" | "pinecone" | "github" | "elevenlabs" | "apify" | "sprites";

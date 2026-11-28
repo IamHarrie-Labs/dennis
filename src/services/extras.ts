@@ -82,27 +82,56 @@ export async function factCheck(claim: string): Promise<string | null> {
 
 export interface Precedent { text: string; ruling: string; day: string }
 
-const pineconeReady = () => Boolean(config.pinecone.key && config.pinecone.indexHost);
-const pc = (path: string, body: unknown) => fetch(`https://${config.pinecone.indexHost.replace(/^https?:\/\//, "")}${path}`, {
-  method: "POST",
-  headers: { "Api-Key": config.pinecone.key, "Content-Type": "application/json", "X-Pinecone-API-Version": "2025-04" },
-  body: typeof body === "string" ? body : JSON.stringify(body),
-});
+// Through the Sprites gateway, Pinecone's data calls go to /indexes/<name>/..., so no index host or key
+// lives on the box. Locally, the index host and key from .env are used directly.
+const PC_HEADERS = { "Content-Type": "application/json", "X-Pinecone-API-Version": "2025-04" };
+let indexReady: Promise<boolean> | null = null;
+
+/** Creates the precedents index (with built-in text embeddings) the first time it's needed. */
+async function ensureIndex(): Promise<boolean> {
+  if (config.mode !== "gateway") return true;
+  const name = config.pinecone.index;
+  const have = await connectorFetch("pinecone", `/indexes/${name}`, { headers: PC_HEADERS });
+  if (have.status === 404) {
+    const made = await connectorFetch("pinecone", "/indexes/create-for-model", {
+      method: "POST", headers: PC_HEADERS,
+      body: JSON.stringify({ name, cloud: "aws", region: "us-east-1", embed: { model: "llama-text-embed-v2", field_map: { text: "text" } } }),
+    });
+    if (!made.ok && made.status !== 409) throw new Error(`Pinecone create index ${made.status}: ${(await made.text()).slice(0, 160)}`);
+  } else if (!have.ok) throw new Error(`Pinecone describe index ${have.status}`);
+  for (let i = 0; i < 30; i++) {
+    const d = (await (await connectorFetch("pinecone", `/indexes/${name}`, { headers: PC_HEADERS })).json()) as { status?: { ready?: boolean } };
+    if (d.status?.ready) return true;
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return false;
+}
+async function pineconeReady(): Promise<boolean> {
+  if (!(await available("pinecone"))) return false;
+  indexReady ??= ensureIndex().catch((e) => { console.error("[memory]", e); indexReady = null; return false; });
+  return indexReady;
+}
+const pc = (path: string, body: string, contentType = "application/json") =>
+  config.mode === "gateway"
+    ? connectorFetch("pinecone", `/indexes/${config.pinecone.index}${path}`, { method: "POST", headers: { ...PC_HEADERS, "Content-Type": contentType }, body })
+    : fetch(`https://${config.pinecone.indexHost.replace(/^https?:\/\//, "")}${path}`, {
+        method: "POST", headers: { ...PC_HEADERS, "Content-Type": contentType, "Api-Key": config.pinecone.key }, body,
+      });
 
 /** Remembers a ruled excuse. Uses a Pinecone index with integrated embeddings when configured. */
 export async function remember(userId: string, id: string, p: Precedent): Promise<void> {
-  if (!pineconeReady()) return; // local precedents are read straight from the excuses table
-  const res = await pc(`/records/namespaces/${encodeURIComponent(userId)}/upsert`, `${JSON.stringify({ _id: id, text: p.text, ruling: p.ruling, day: p.day })}\n`);
+  if (!(await pineconeReady())) return; // local precedents are read straight from the excuses table
+  const res = await pc(`/records/namespaces/${encodeURIComponent(userId)}/upsert`, `${JSON.stringify({ _id: id, text: p.text, ruling: p.ruling, day: p.day })}\n`, "application/x-ndjson");
   if (!res.ok) console.error(`[memory] Pinecone upsert ${res.status}`);
 }
 
 /** Finds the most similar past excuses for this debtor. */
 export async function precedents(userId: string, excuse: string, exceptId: string): Promise<{ items: Precedent[]; source: string }> {
-  if (pineconeReady()) {
+  if (await pineconeReady()) {
     try {
-      const res = await pc(`/records/namespaces/${encodeURIComponent(userId)}/search`, {
+      const res = await pc(`/records/namespaces/${encodeURIComponent(userId)}/search`, JSON.stringify({
         query: { inputs: { text: excuse }, top_k: 4 }, fields: ["text", "ruling", "day"],
-      });
+      }));
       if (res.ok) {
         const body = (await res.json()) as { result?: { hits?: Array<{ _id: string; fields: Precedent }> } };
         return { items: (body.result?.hits ?? []).filter((h) => h._id !== exceptId).slice(0, 3).map((h) => h.fields), source: "Pinecone" };

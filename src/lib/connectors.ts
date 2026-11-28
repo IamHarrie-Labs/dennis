@@ -39,6 +39,10 @@ const DIRECT: Record<Provider, { base: () => string; headers: () => Record<strin
     base: () => config.typesafeBaseUrl,
     headers: () => ({ Authorization: `Bearer ${config.keys.typesafe}` }),
   },
+  pinecone: {
+    base: () => "https://api.pinecone.io",
+    headers: () => ({ "Api-Key": config.pinecone.key }),
+  },
   elevenlabs: {
     base: () => "https://api.elevenlabs.io",
     headers: () => ({ "xi-api-key": config.elevenlabs.key }),
@@ -62,7 +66,7 @@ export async function available(provider: Provider): Promise<boolean> {
   }
   const key: Record<Provider, string> = {
     github: "always", anthropic: config.keys.anthropic, ollama: config.keys.ollama, openrouter: config.keys.openrouter,
-    typesafe: config.keys.typesafe, openai: config.keys.openai, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
+    typesafe: config.keys.typesafe, openai: config.keys.openai, pinecone: config.pinecone.key && config.pinecone.indexHost, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
   };
   return Boolean(key[provider]);
 }
@@ -75,6 +79,7 @@ const SLUG_HINTS: Record<Provider, string[]> = {
   openrouter: ["openrouter"],
   typesafe: ["typesafe"],
   openai: ["openai"],
+  pinecone: ["pinecone"],
   elevenlabs: ["elevenlabs"],
   apify: ["apify"],
   sprites: ["sprites"],
