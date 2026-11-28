@@ -157,9 +157,9 @@ button.corner{border:0;cursor:pointer}
 .round{padding:0 16px;border-left:1px solid #2a21311a;animation:arrive .35s ease-out both;min-width:0}
 .round:first-of-type{border-left:0;padding-left:0}
 .round:last-child{padding-right:0}
-.round .lab{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 10.5px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--card-ink-2);margin-bottom:8px}
+.round .lab{display:flex;flex-direction:column;align-items:flex-start;gap:7px;font:600 10.5px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--card-ink-2);margin-bottom:8px}
 .round p{margin:0;font-size:14px}
-.pos{display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:var(--r-pill);color:var(--white)}
+.pos{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font:600 11px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:var(--r-pill);color:var(--white)}
 .pos.paid{background:var(--paid)}.pos.partial{background:var(--partial)}.pos.default{background:var(--default)}
 .cites{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .cites span{font:600 11px/1 var(--display);padding:4px 7px;border-radius:8px;background:#2a21311a}

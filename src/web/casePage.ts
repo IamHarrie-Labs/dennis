@@ -48,7 +48,8 @@ const CLIENT_JS = String.raw`
   const TINT = {paid: "mint", partial: "sand", default: "blush", accepted: "mint", rejected: "blush"};
   const qs = CASE.share ? "?s=" + encodeURIComponent(CASE.share) : "";
   const judge = (id) => CASE.judges.find((j) => j.id === id) || {id: id, name: id, title: "", tint: "lav"};
-  const pos = (p) => '<span class="pos ' + esc(CLS[p] || p) + '">' + esc(LABEL[p] || p) + '</span>';
+  const SHORT = {paid: "Kept it", partial: "Half", default: "Owes", accepted: "Buys it", rejected: "Doesn't"};
+  const pos = (p) => '<span class="pos ' + esc(CLS[p] || p) + '">' + esc(SHORT[p] || LABEL[p] || p) + '</span>';
   const tag = (e) => e.standin ? '<span class="tag">demo</span>' : '';
   const cites = (kept, struck) => {
     const k = (kept || []).map((c) => '<span>' + esc(c) + '</span>').join("");

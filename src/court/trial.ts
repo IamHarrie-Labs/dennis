@@ -32,7 +32,7 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
       });
       const { kept, struck } = checkCites(r.value.cites, dossier);
       // A one-word "opinion" isn't a take. Use the scripted one, and label it as such.
-      const tooShort = r.value.argument.trim().split(/\s+/).length < 8;
+      const tooShort = wordCount(r.value.argument) < 8;
       const opening = { ...r.value, cites: kept, argument: tooShort ? standinOpening(j, dossier, r.value.position).argument : r.value.argument };
       if (tooShort) r.standin = true;
       openings.set(j.id, opening);
@@ -56,11 +56,17 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
           standin: () => standinRebuttal(j, present, openings, dossier),
         });
         const { kept, struck } = checkCites(r.value.cites, dossier);
-        const rebuttal: Rebuttal = {
+        let rebuttal: Rebuttal = {
           ...r.value,
           cites: kept,
           addressing: present.some((p) => p.id === r.value.addressing && p.id !== j.id) ? r.value.addressing : present.find((p) => p.id !== j.id)!.id,
         };
+        // A one-word comeback isn't a comeback. Use the scripted one, and label it as such.
+        if (wordCount(rebuttal.rebuttal) < 6) {
+          const s = standinRebuttal(j, present, openings, dossier);
+          rebuttal = { ...rebuttal, rebuttal: s.rebuttal, addressing: s.addressing };
+          r.standin = true;
+        }
         openings.set(j.id, { ...openings.get(j.id)!, position: rebuttal.position });
         emit({ type: "rebuttal", judge: j.id, rebuttal, struck, model: r.model, standin: r.standin });
       } catch (e) {
@@ -80,6 +86,7 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
         prompt: `${evidence}\n\nWhere everyone stands:\n${debate}\n\nGive your final say.`,
         standin: () => ({ position: openings.get(j.id)!.position, reason: standinReason(j, openings.get(j.id)!.position) }),
       });
+      if (wordCount(r.value.reason) < 4) { r.value = { ...r.value, reason: standinReason(j, r.value.position) }; r.standin = true; }
       votes.push({ judge: j.id, vote: r.value });
       emit({ type: "vote", judge: j.id, vote: r.value, model: r.model, standin: r.standin });
     } catch (e) {
@@ -115,6 +122,8 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
   const p = await proclaim(dossier, ruling, votes);
   emit({ type: "proclamation", proclamation: p.value, model: p.model, standin: p.standin });
 }
+
+const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function shortError(e: unknown): string {
   return (e instanceof Error ? e.message : String(e)).slice(0, 140);
