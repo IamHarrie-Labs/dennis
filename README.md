@@ -44,11 +44,11 @@ Your page is private. Nights from your promises open only for you, or for someon
 
 ## Which models are at the table
 
-Aunt Hale runs on a free model through the OpenRouter connector. Grandma Mercy and Cousin Ledger run on Claude Haiku, and Dennis makes the call and writes his message on Claude Sonnet, both through the Anthropic connector. Mercy and Ledger started on free models too, but the companies hosting those free models kept turning requests away when they got busy, so they moved to Haiku, which costs about a cent a night.
+The family runs on Claude Haiku, and Dennis makes the call and writes his message on Claude Sonnet, all through the Anthropic connector. The family started on free models through the OpenRouter connector (NVIDIA Nemotron, Particle and Baidu ERNIE), but the companies hosting those free models kept turning requests away when they got busy, and one comeback took 39 seconds. On Haiku a whole night costs about a cent, and Dennis texts you about 20 seconds after it starts.
 
 | Who | Model |
 |---|---|
-| Aunt Hale | NVIDIA Nemotron 3.5 Super |
+| Aunt Hale | Claude Haiku 5.5 |
 | Grandma Mercy | Claude Haiku 5.5 |
 | Cousin Ledger | Claude Haiku 5.5 |
 | Uncle Dennis | Claude Sonnet 5.5 |
@@ -63,8 +63,8 @@ Free models get rate-limited and sometimes send back junk. A model that fails is
 |---|---|---|
 | Fly.io Sprites | Dennis runs on one Sprite. Each promise's vault is its own Sprite, saved with checkpoints and rolled back with restores. | Sprites API |
 | GitHub | The receipts, and the "done for you" pull requests | Sprites connector |
-| OpenRouter | Aunt Hale (a free model) | Sprites connector |
-| Anthropic | Uncle Dennis (Sonnet), Grandma Mercy and Cousin Ledger (Haiku), and descriptions of photo proofs | Sprites connector |
+| Anthropic | Uncle Dennis (Sonnet), the family (Haiku), and descriptions of photo proofs | Sprites connector |
+| OpenRouter | Connected, ready to put any family member on another lab's model | Sprites connector |
 | Pinecone | Remembers past excuses. The index sets itself up with built-in text search. | Sprites connector |
 | Apify | Fact-checks excuses with a web search | Sprites connector |
 | Fish Audio | Dennis's voice note on every night (free model) | Sprites Custom API connector |
@@ -103,7 +103,7 @@ On a Sprite:
    ```powershell
    sprite config update -s dennis --url-auth public
    ```
-4. In the Fly.io dashboard, under Sprites → Connectors, connect GitHub, OpenRouter and Anthropic, and give the Sprite access to each one. Pinecone, Apify and a Custom API connector named "fishaudio" are optional. Anyone whose connector is missing reads from the script, labelled "demo".
+4. In the Fly.io dashboard, under Sprites → Connectors, connect GitHub and Anthropic, and give the Sprite access to each one. OpenRouter, Pinecone, Apify and a Custom API connector named "fishaudio" are optional. Anyone whose connector is missing reads from the script, labelled "demo".
 5. Set each family member's provider and model in `~/dennis.env` and run the setup script again.
 
 ## Tests
@@ -117,7 +117,7 @@ There are 20 tests. They cover the receipt checks, the commit measurements, the 
 ## What's been checked, and what hasn't
 
 Checked on the live Sprite:
-- Full nights with live models on real GitHub data, all through Sprites connectors, with no scripted answers. The text is done in about 80 seconds and the voice note follows about 15 seconds later.
+- Full nights with live models on real GitHub data, all through Sprites connectors, with no scripted answers. Dennis's message is ready about 20 seconds after a night starts, and the voice note about 25 seconds after that.
 - Real vault Sprites: created with the repo cloned in, saved with a checkpoint on a good day, and rolled back on a bad one. A file added after the first checkpoint was gone after the rollback.
 - Excuses with live models: the family voted, Dennis decided, code marked the day excused, and the excuse went into Pinecone for next time.
 - Fact-checked excuses: Apify searched the web, and Dennis used the result to overrule a family that had voted to believe a half-true excuse about a Cloudflare outage.
