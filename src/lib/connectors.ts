@@ -84,7 +84,7 @@ const SLUG_HINTS: Record<Provider, string[]> = {
   typesafe: ["typesafe"],
   openai: ["openai"],
   pinecone: ["pinecone"],
-  fishaudio: ["fishaudio", "fish-audio", "fish audio", "fish.audio"],
+  fishaudio: ["fishaudio", "fish-audio", "fish audio", "fish.audio", "fish"],
   elevenlabs: ["elevenlabs"],
   apify: ["apify"],
   sprites: ["sprites"],
