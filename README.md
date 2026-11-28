@@ -1,105 +1,96 @@
 # Dennis
 
-**Dennis is the town crier of the Debtors' Court.** You make a promise and put your work up as collateral. Every night, three AI judges argue over whether you kept it. Code carries out the sentence, and Dennis tells you, and the friends you invited, by iMessage.
+Make your Uncle Dennis a promise and put your work up as collateral. Every night the family argues over whether you kept it: Aunt Hale is strict, Grandma Mercy is soft, and Cousin Ledger only trusts numbers. Dennis makes the call, your vault gets saved or rolled back, and he texts you how you did, with some teasing and real advice.
 
-Built for Fly.io Hacksgiving 2026. It runs on Fly.io Sprites and reaches outside services through Sprites connectors.
+Built for Fly.io Hacksgiving 2026. It runs on Fly.io Sprites and reaches every outside service through Sprites connectors.
 
-**Live:** https://dennis-b54qp.sprites.app
+Live: https://dennis-b54qp.sprites.app
 
-## Try it in one minute
+## Try it in a minute
 
-Open the site and put any public GitHub username on trial. You'll watch the evidence come in, the judges argue, the ruling get checked, and Dennis announce it. Open-court trials are unlisted: only people with the link can see them.
+Type any public GitHub username on the home page. You'll see Dennis pull up their last seven days of commits, the family argue about it, Dennis make the call, and his message to them, with a voice note. These pages aren't listed anywhere; only people with the link can see them.
 
-To make your own promises, text **LOGIN** to Dennis's iMessage number. He replies with a link to your private town.
+To make your own promises, text `LOGIN` to Dennis's iMessage number and he texts back a link to your page. No iPhone? Press "Try it without a phone". You get a private page in your browser that works the same way, with Dennis's texts shown on the page and a pretend vault, so visitors can't use up the account's Sprites.
 
-No iPhone? Press **Try a demo town**. You get a private town in your browser that works the same way. Dennis's texts appear on the page instead of going to a phone, and the vault is simulated so visitors can't use up the account's Sprites.
+## What happens every night
 
-## How a night in court works
+1. Dennis pulls the receipts. For a GitHub promise, those are the day's commits, numbered E1, E2 and so on. Lockfiles, build output, merge commits and whitespace-only changes don't count. For a photo or note promise, they're what you sent him, and each photo gets a plain description.
+2. The family argues in three rounds: a first take, a comeback aimed at whoever they disagree with, and a final say. Each of them runs on a different model from a different lab.
+3. Dennis makes the call: kept it, half credit, or you owe me.
+4. Code checks the call against the receipts. A receipt ID that doesn't exist gets thrown out, and a call the numbers don't support is changed on the page, with the reason.
+5. Code does what the call says. Kept it: your vault Sprite takes a checkpoint and the day is saved. You owe me: the vault is rolled back to the last good checkpoint, so the day is taken back. Whatever you missed carries over with 20% extra, capped at three times the daily amount. With "done for you" switched on, Dennis also opens a draft pull request with the work you skipped.
+6. Dennis texts you how it went, with a bit of teasing about the work (never about you) and advice you can use tomorrow, plus a voice note. Friends you invited get a short version.
+7. If you have an excuse, text it to him. The family hears it, with your past excuses from Pinecone and a web fact-check from Apify. If they buy it, that day costs you nothing extra. You get one a week.
 
-1. **The bailiff gathers evidence.** For a GitHub promise, that's the day's commits as numbered exhibits. Lockfiles, build output, merge commits and whitespace-only changes don't count. For a photo or note promise, it's what you texted in; the clerk describes each photo.
-2. **Three judges argue**, each on a different model from a different lab, in three rounds: opening, rebuttal aimed at a colleague, and a final vote.
-   - Judge Hale, the Hanging Judge
-   - Judge Mercy, the Soft Touch
-   - Judge Ledger, the Forensic Accountant
+## How it's kept sounding like a person
 
-   Every role (each judge, the Chief Justice and Dennis) names its own provider and model in settings, so the court runs on whichever connectors are connected. See [Which models run the court](#which-models-run-the-court).
-3. **The Chief Justice rules**: paid, partial or default.
-4. **Code checks the ruling against the evidence.** A citation of an exhibit that doesn't exist is struck from the record. A ruling the numbers don't support is corrected on the page, with the reason.
-5. **Code carries out the sentence.**
-   - Paid: the vault takes a checkpoint, and that day is kept.
-   - Default: the vault is restored to the last paid checkpoint, so the day is repossessed. With the hired pen switched on, a draft pull request of the missed work is opened on your repo.
-   - Unpaid work carries over with 20% interest, capped at three times the daily amount.
-6. **Dennis announces it** with a proclamation, a roast of the work (never the person) and specific advice, plus a voice note when ElevenLabs is connected. He sends it to you and to friends who opted in.
-7. **You can plead.** Text an excuse, and the bench holds a hearing with your past excuses as precedent and a web fact-check. One accepted excuse a week waives that day's interest.
+Every model gets the same house style, built from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) checklist: plain words, contractions, no courtroom or old-fashioned language, no puffed-up phrases like "a testament to", no tacked-on "-ing" clauses, no "it's not just X, it's Y", and no em dashes. Then `src/lib/humanize.ts` cleans every answer before anyone sees, hears or receives it. It straightens curly quotes, turns em dashes into commas, drops essay openers like "Moreover," and chatbot sign-offs, and swaps the worst offenders ("serves as", "showcasing", "delve into") for plain words.
 
 ## Privacy
 
-- Your town is private. Trials from your promises open only for you, or for someone you send the share link to.
-- Friends join only by texting Dennis a code you give them, and leave by texting STOP.
-- Phone numbers never appear on shared pages.
-- There are no passwords. Sign-in links arrive by iMessage, work once, and expire after 20 minutes.
+Your page is private. Nights from your promises open only for you, or for someone you send the share link to. Friends join only by texting Dennis a code you give them, and stop by texting STOP. Phone numbers never appear on shared pages. There are no passwords: sign-in links come by iMessage, work once, and expire after 20 minutes.
 
-## Text commands
+## What you can text Dennis
 
 | Text | What Dennis does |
 |---|---|
-| `LOGIN` | Sends a sign-in link. Texting Dennis for the first time creates your town. |
-| `STATUS` | Tells you what you owe today |
-| A photo, or `DONE <what you did>` | Files proof for today |
-| `EXCUSE <why>`, or any reply after a bad day | Takes your excuse to the bench |
-| `JOIN <code>` | Joins a friend's town |
-| `STOP` | Leaves every town you joined |
+| `LOGIN` | Sends a sign-in link. The first text sets you up. |
+| `STATUS` | Tells you what you owe him today |
+| A photo, or `DONE <what you did>` | Counts it as proof for today |
+| `EXCUSE <why>`, or any reply after a bad day | Runs your excuse past the family |
+| `JOIN <code>` | Starts updates about a friend |
+| `STOP` | Stops all updates about other people |
 | `CALL ME <name>` | Sets the name Dennis uses |
 
-## Which models run the court
+## Which models are at the table
 
-The judges run on free models through the OpenRouter connector. The Chief Justice and Dennis, who write the ruling and the roast, run on Claude through the Anthropic connector:
+The family runs on free models through the OpenRouter connector. Dennis makes the call and writes his message on Claude, through the Anthropic connector.
 
-| Role | Model |
+| Who | Model |
 |---|---|
-| Judge Hale | NVIDIA Nemotron 3.5 Super |
-| Judge Mercy | Particle 1 |
-| Judge Ledger | Baidu ERNIE 5.5 Flash |
-| Chief Justice and Dennis | Claude Sonnet 5.5 (Anthropic) |
+| Aunt Hale | NVIDIA Nemotron 3.5 Super |
+| Grandma Mercy | Particle 1 |
+| Cousin Ledger | Baidu ERNIE 5.5 Flash |
+| Uncle Dennis | Claude Sonnet 5.5 |
 
-Each role is set with two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected, but Ollama's API asks for paid credits for every model, so no role uses it yet.
+Each one is two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected too, but Ollama's API wants paid credit for every model, so nobody uses it yet.
 
-Free models get rate-limited and sometimes return malformed answers. A model that fails is retried once. If it fails again, that answer comes from the script and the page labels it "demo". Dennis's headline always comes from the ruling, and a roast or advice line that comes back empty or garbled is replaced from the script.
+Free models get rate-limited and sometimes send back junk. A model that fails is retried once, and if it fails again that answer comes from a script and the page labels it "demo". The same happens to a one-word "first take". Dennis's headline always comes from the call itself, and a teasing or advice line that comes back empty or garbled is replaced from the script.
 
-## Services and what each one does
+## Services
 
-| Service | Role | How it's reached |
+| Service | What it does here | How it's reached |
 |---|---|---|
-| Fly.io Sprites | The court runs on one Sprite. Each promise's vault is its own Sprite, checkpointed and restored. | Sprites API |
-| GitHub | Evidence, and the hired pen's pull requests | Sprites connector |
-| OpenRouter | The three judges (free models) | Sprites connector |
-| Anthropic | The Chief Justice and Dennis (Claude Sonnet 5.5) | Sprites connector |
-| Anthropic, OpenAI, Ollama, TypeSafe | Any role, by setting its provider | Sprites connector |
-| Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
-| Fish Audio | Dennis's voice note on every trial (free model) | Sprites Custom API connector |
-| ElevenLabs | Alternative voice | Sprites connector, optional |
-| Apify | Fact-checks excuses with a web search (starts an Actor run and polls it) | Sprites connector |
-| Pinecone | Remembers excuses as precedent. The index creates itself, with built-in text embeddings. | Sprites connector |
-| Photon | Dennis's iMessage line | Project ID and secret |
+| Fly.io Sprites | Dennis runs on one Sprite. Each promise's vault is its own Sprite, saved with checkpoints and rolled back with restores. | Sprites API |
+| GitHub | The receipts, and the "done for you" pull requests | Sprites connector |
+| OpenRouter | Aunt Hale, Grandma Mercy and Cousin Ledger (free models) | Sprites connector |
+| Anthropic | Uncle Dennis, and descriptions of photo proofs | Sprites connector |
+| Pinecone | Remembers past excuses. The index sets itself up with built-in text search. | Sprites connector |
+| Apify | Fact-checks excuses with a web search | Sprites connector |
+| Fish Audio | Dennis's voice note on every night (free model) | Sprites Custom API connector |
+| Photon | Dennis's iMessage number | Project ID and secret |
 
-**Keys on the box:** every service above goes through a Sprites connector, except **Photon**, which sends messages through its own SDK and needs a project secret. That secret is read from the Sprite's private service settings and is never in the code.
+Every service goes through a Sprites connector except Photon, which sends messages through its own SDK and needs a project secret. That secret lives in the Sprite's private service settings, never in the code. Without a voice service, a "Hear Dennis" button reads his message with the browser's own voice.
 
 ## Running it
 
-**On your computer**, with no AI keys, the judges read from a script built on the real evidence, and the page says so:
+On your computer, with no keys, the family reads from a script built on the real GitHub data, and the page says so:
 
 ```powershell
 npm install
+```
+```powershell
 npm run dev
 ```
 
-**With iMessage switched off** (safe for testing sign-in and promises):
+With iMessage switched off, which is safe for testing sign-in and promises:
 
 ```powershell
 npx tsx scripts/offline.ts
 ```
 
-**On a Sprite:**
+On a Sprite:
+
 1. Create the Sprite and open a console on it:
    ```powershell
    sprite create dennis
@@ -107,13 +98,13 @@ npx tsx scripts/offline.ts
    ```powershell
    sprite console -s dennis
    ```
-2. Run `scripts/setup-sprite.sh <your repo URL>` inside the Sprite. The first run creates `~/dennis.env`; fill it in and run the script again.
+2. Run `scripts/setup-sprite.sh <your repo URL>` inside the Sprite. The first run creates `~/dennis.env`. Fill it in and run the script again.
 3. Make the site public:
    ```powershell
    sprite config update -s dennis --url-auth public
    ```
-4. Connect GitHub and OpenRouter in the Fly.io dashboard under **Sprites → Connectors**, then give the Sprite access to each one. ElevenLabs and Apify are optional. A role whose connector is missing reads from the script, and the page labels that answer "demo".
-5. Set each role's provider and model in `~/dennis.env` (see [Which models run the court](#which-models-run-the-court)) and run the setup script again.
+4. In the Fly.io dashboard, under Sprites → Connectors, connect GitHub, OpenRouter and Anthropic, and give the Sprite access to each one. Pinecone, Apify and a Custom API connector named "fishaudio" are optional. Anyone whose connector is missing reads from the script, labelled "demo".
+5. Set each family member's provider and model in `~/dennis.env` and run the setup script again.
 
 ## Tests
 
@@ -121,25 +112,23 @@ npx tsx scripts/offline.ts
 npm test
 ```
 
-There are 19 tests. They cover the guardrails, the evidence measurements, the interest arithmetic, timezone day boundaries, text commands, a full scripted trial, the check that keeps Dennis's proclamation usable, and demo towns.
+There are 20 tests. They cover the receipt checks, the commit measurements, the 20% arithmetic, timezone day boundaries, text commands, a full scripted night, the cleanup of Dennis's message, demo pages and the machine-writing filter.
 
-## What has and hasn't been verified
+## What's been checked, and what hasn't
 
-**Verified on the live Sprite:**
-- Full trials with live AI on real GitHub data: three judges on OpenRouter and the Chief Justice and Dennis on Claude, all through Sprites connectors, with no scripted answers. A trial takes about 90 seconds.
-- Real vault Sprites: created with the repository cloned in, checkpointed on a paid day, and restored on a default. A file added after the opening checkpoint was gone after the restore.
-- The server connects to Photon and stays connected, reconnecting when the stream drops.
-- Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
-- Excuse hearings with live AI: the bench voted, Claude ruled, code marked the day excused, and the ruling was stored in Pinecone through its connector as precedent for the next hearing.
-- Dennis's voice: Fish Audio generates a voice note for every trial through a Custom API connector, and it plays on the trial page. Without a voice service, a "Hear Dennis" button reads the proclamation with the browser's own voice.
-- Fact-checked hearings: Apify searched the web through its connector, and the Chief Justice used the result to overrule a bench that had voted to accept a false excuse.
+Checked on the live Sprite:
+- Full nights with live models on real GitHub data, with the family on OpenRouter and Dennis on Claude, all through Sprites connectors. One takes about 90 seconds.
+- Real vault Sprites: created with the repo cloned in, saved with a checkpoint on a good day, and rolled back on a bad one. A file added after the first checkpoint was gone after the rollback.
+- Excuses with live models: the family voted, Dennis decided, code marked the day excused, and the excuse went into Pinecone for next time.
+- Fact-checked excuses: Apify searched the web, and Dennis used the result to overrule a family that had voted to believe a half-true excuse about a Cloudflare outage.
+- Dennis's voice note from Fish Audio, playing on the page.
+- Demo pages: promises, checks and Dennis's messages, with a pretend vault.
+- The server connects to Photon and reconnects when the connection drops.
 
-**Verified locally with scripted judges:**
-- Proof promises, defaults, interest and excuse hearings, end to end in the browser.
-- Private trials return "not found" without the owner's session or share link.
+Checked locally with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser; and private pages return "not found" without the owner's session or share link.
 
-**Not yet verified:**
-- An iMessage round trip. The server is connected to Photon, but no test text has reached it yet: the test iPhone was sending from an email address while iMessage activated its phone number, and Photon's free shared line only accepts phone numbers.
-- The hired pen.
+Not checked yet:
+- A full iMessage round trip. The server is connected to Photon, but no test text has reached it: the test iPhone was sending from an email address while iMessage activated its number, and Photon's free shared line only takes phone numbers.
+- The "done for you" pull request.
 
-Every scripted ("demo") result is labelled on the page.
+Every scripted ("demo") answer is labelled on the page.
