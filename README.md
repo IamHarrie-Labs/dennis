@@ -78,14 +78,10 @@ Free models get rate-limited and sometimes return malformed answers. A model tha
 | Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
 | ElevenLabs | Dennis's voice | Sprites connector |
 | Apify | Fact-checks excuses | Sprites connector |
-| Pinecone | Remembers excuses as precedent (falls back to local records) | API key, optional |
+| Pinecone | Remembers excuses as precedent. The index creates itself, with built-in text embeddings. | Sprites connector |
 | Photon | Dennis's iMessage line | Project ID and secret |
 
-**Keys on the box:** every service above goes through a Sprites connector, except two.
-- **Photon** sends messages through its own SDK, which needs a project secret.
-- **Pinecone**'s index host isn't reachable through a connector yet.
-
-Both are read from the Sprite's private service settings. Neither is ever in the code.
+**Keys on the box:** every service above goes through a Sprites connector, except **Photon**, which sends messages through its own SDK and needs a project secret. That secret is read from the Sprite's private service settings and is never in the code.
 
 ## Running it
 
@@ -133,6 +129,7 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 - Real vault Sprites: created with the repository cloned in, checkpointed on a paid day, and restored on a default. A file added after the opening checkpoint was gone after the restore.
 - The server connects to Photon and stays connected, reconnecting when the stream drops.
 - Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
+- Excuse hearings with live AI: the bench voted, Claude ruled, code marked the day excused, and the ruling was stored in Pinecone through its connector as precedent for the next hearing.
 
 **Verified locally with scripted judges:**
 - Proof promises, defaults, interest and excuse hearings, end to end in the browser.
@@ -140,6 +137,6 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 
 **Not yet verified:**
 - An iMessage round trip. The server is connected to Photon, but no test text has reached it yet: the test iPhone was sending from an email address while iMessage activated its phone number, and Photon's free shared line only accepts phone numbers.
-- The hired pen, voice notes (ElevenLabs), fact-checks (Apify) and Pinecone precedents. None of these connectors is connected on the live Sprite.
+- The hired pen, voice notes (ElevenLabs) and fact-checks (Apify). These connectors aren't connected on the live Sprite yet.
 
 Every scripted ("demo") result is labelled on the page.
