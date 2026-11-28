@@ -53,14 +53,14 @@ No iPhone? Press **Try a demo town**. You get a private town in your browser tha
 
 ## Which models run the court
 
-The live court runs on free models through the OpenRouter connector:
+The judges run on free models through the OpenRouter connector. The Chief Justice and Dennis, who write the ruling and the roast, run on Claude through the Anthropic connector:
 
 | Role | Model |
 |---|---|
 | Judge Hale | NVIDIA Nemotron 3.5 Super |
 | Judge Mercy | Particle 1 |
 | Judge Ledger | Baidu ERNIE 5.5 Flash |
-| Chief Justice and Dennis | NVIDIA Nemotron 3.5 Super |
+| Chief Justice and Dennis | Claude Sonnet 5.5 (Anthropic) |
 
 Each role is set with two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected, but Ollama's API asks for paid credits for every model, so no role uses it yet.
 
@@ -72,7 +72,8 @@ Free models get rate-limited and sometimes return malformed answers. A model tha
 |---|---|---|
 | Fly.io Sprites | The court runs on one Sprite. Each promise's vault is its own Sprite, checkpointed and restored. | Sprites API |
 | GitHub | Evidence, and the hired pen's pull requests | Sprites connector |
-| OpenRouter | The judges, the Chief Justice and Dennis (free models) | Sprites connector |
+| OpenRouter | The three judges (free models) | Sprites connector |
+| Anthropic | The Chief Justice and Dennis (Claude Sonnet 5.5) | Sprites connector |
 | Anthropic, OpenAI, Ollama, TypeSafe | Any role, by setting its provider | Sprites connector |
 | Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
 | ElevenLabs | Dennis's voice | Sprites connector |
@@ -128,7 +129,7 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 ## What has and hasn't been verified
 
 **Verified on the live Sprite:**
-- Full trials with live AI on real GitHub data: three judges, the Chief Justice and Dennis, all through Sprites connectors, with no scripted answers. A trial takes about 80 seconds.
+- Full trials with live AI on real GitHub data: three judges on OpenRouter and the Chief Justice and Dennis on Claude, all through Sprites connectors, with no scripted answers. A trial takes about 90 seconds.
 - Real vault Sprites: created with the repository cloned in, checkpointed on a paid day, and restored on a default. A file added after the opening checkpoint was gone after the restore.
 - The server connects to Photon and stays connected, reconnecting when the stream drops.
 - Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
