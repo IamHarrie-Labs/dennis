@@ -42,6 +42,8 @@ export const config = {
   /** Sprites API token for vault Sprites. Leave empty to use a Custom API connector named "sprites". */
   spritesToken: env("SPRITES_TOKEN"),
   elevenlabs: { key: env("ELEVENLABS_API_KEY"), voiceId: env("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb") },
+  /** Fish Audio text-to-speech, reached through a Sprites Custom API connector named "fishaudio". */
+  fish: { key: env("FISH_API_KEY"), voiceId: env("FISH_VOICE_ID", "5f8f95aa2dc24a8c96a61bf34938f0f0"), model: env("FISH_MODEL", "s1") },
   pinecone: { key: env("PINECONE_API_KEY"), indexHost: env("PINECONE_INDEX_HOST"), index: env("PINECONE_INDEX", "dennis-precedents") },
   apifyToken: env("APIFY_TOKEN"),
   /** Demo controls (hold court now, advance a day). On by default so judges can try it. */
@@ -62,4 +64,4 @@ export const config = {
   },
 };
 
-export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "openai" | "pinecone" | "github" | "elevenlabs" | "apify" | "sprites";
+export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "openai" | "pinecone" | "fishaudio" | "github" | "elevenlabs" | "apify" | "sprites";

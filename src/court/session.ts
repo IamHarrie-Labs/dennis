@@ -1,4 +1,5 @@
-import { newCase, recordEvent } from "../lib/db.js";
+import { caseEvents, newCase, recordEvent } from "../lib/db.js";
+import { speak } from "../services/extras.js";
 import { EvidenceError, gatherEvidence } from "./bailiff.js";
 import { runTrial } from "./trial.js";
 import { OPEN_COURT_TERMS } from "./types.js";
@@ -23,6 +24,12 @@ export function openCourt(login: string, repo?: string): string {
       emit({ type: "status", text: `The bailiff is collecting evidence from ${login}'s GitHub.` });
       const dossier = await gatherEvidence(login, repo, OPEN_COURT_TERMS);
       await runTrial(dossier, emit);
+      const last = caseEvents(id).map((r) => r.event).reverse().find((ev) => ev.type === "proclamation");
+      if (last && last.type === "proclamation") {
+        emit({ type: "status", text: "Dennis is clearing his throat." });
+        const audio = await speak(id, `${last.proclamation.proclamation} ${last.proclamation.roast[0] ?? ""}`).catch((err) => { console.error("[voice]", err); return null; });
+        if (audio) emit({ type: "audio", file: audio });
+      }
     } catch (e) {
       const msg = e instanceof EvidenceError ? e.message : `${e instanceof Error ? e.message : e}`;
       emit({ type: "error", text: `The trial collapsed: ${msg.slice(0, 300)}` });

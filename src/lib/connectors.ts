@@ -43,6 +43,10 @@ const DIRECT: Record<Provider, { base: () => string; headers: () => Record<strin
     base: () => "https://api.pinecone.io",
     headers: () => ({ "Api-Key": config.pinecone.key }),
   },
+  fishaudio: {
+    base: () => "https://api.fish.audio",
+    headers: () => ({ Authorization: `Bearer ${config.fish.key}` }),
+  },
   elevenlabs: {
     base: () => "https://api.elevenlabs.io",
     headers: () => ({ "xi-api-key": config.elevenlabs.key }),
@@ -66,7 +70,7 @@ export async function available(provider: Provider): Promise<boolean> {
   }
   const key: Record<Provider, string> = {
     github: "always", anthropic: config.keys.anthropic, ollama: config.keys.ollama, openrouter: config.keys.openrouter,
-    typesafe: config.keys.typesafe, openai: config.keys.openai, pinecone: config.pinecone.key && config.pinecone.indexHost, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
+    typesafe: config.keys.typesafe, openai: config.keys.openai, pinecone: config.pinecone.key && config.pinecone.indexHost, fishaudio: config.fish.key, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
   };
   return Boolean(key[provider]);
 }
@@ -80,6 +84,7 @@ const SLUG_HINTS: Record<Provider, string[]> = {
   typesafe: ["typesafe"],
   openai: ["openai"],
   pinecone: ["pinecone"],
+  fishaudio: ["fishaudio", "fish-audio", "fish audio", "fish.audio"],
   elevenlabs: ["elevenlabs"],
   apify: ["apify"],
   sprites: ["sprites"],
@@ -112,8 +117,9 @@ async function loadGateway(): Promise<Map<Provider, string>> {
     const hints = override ? [override] : SLUG_HINTS[p];
     const hit = entries.find((e) => {
       const url = String(e.gateway_base_url).toLowerCase();
-      const name = String(e.provider ?? e.name ?? e.slug ?? "").toLowerCase();
-      return hints.some((h) => name.includes(h) || url.includes(`/gateway/${h}`));
+      // Custom API connectors carry the name the user gave them, so match on every name field.
+      const names = [e.provider, e.name, e.slug, e.display_name, e.provider_account_name].map((x) => String(x ?? "").toLowerCase());
+      return hints.some((h) => names.some((n) => n === h || (n.includes(h) && n !== "custom_api")) || url.includes(`/gateway/${h}`));
     });
     if (hit) map.set(p, String(hit.gateway_base_url).replace(/\/$/, ""));
   }

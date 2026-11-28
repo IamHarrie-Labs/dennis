@@ -12,8 +12,10 @@ const DATA = join(config.dbPath, "..");
 
 // ---------------------------------------------------------------- Dennis's voice (ElevenLabs)
 
-/** Reads the proclamation aloud. Returns the saved mp3 path, or null if voice is unavailable. */
+/** Reads the proclamation aloud. Returns the saved mp3 path, or null if no voice service is connected.
+ *  Fish Audio is used when its connector is connected, then ElevenLabs. */
 export async function speak(caseId: string, words: string): Promise<string | null> {
+  if (await available("fishaudio")) return speakFish(caseId, words);
   if (!(await available("elevenlabs"))) return null;
   const res = await connectorFetch("elevenlabs", `/v1/text-to-speech/${config.elevenlabs.voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
@@ -21,6 +23,19 @@ export async function speak(caseId: string, words: string): Promise<string | nul
     body: JSON.stringify({ text: words.slice(0, 1200), model_id: "eleven_multilingual_v2" }),
   });
   if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${(await res.text()).slice(0, 160)}`);
+  mkdirSync(join(DATA, "audio"), { recursive: true });
+  const file = join(DATA, "audio", `${caseId}.mp3`);
+  writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  return file;
+}
+
+async function speakFish(caseId: string, words: string): Promise<string> {
+  const res = await connectorFetch("fishaudio", "/v1/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", model: config.fish.model },
+    body: JSON.stringify({ text: words.slice(0, 1200), reference_id: config.fish.voiceId, format: "mp3", mp3_bitrate: 128 }),
+  });
+  if (!res.ok) throw new Error(`Fish Audio ${res.status}: ${(await res.text()).slice(0, 160)}`);
   mkdirSync(join(DATA, "audio"), { recursive: true });
   const file = join(DATA, "audio", `${caseId}.mp3`);
   writeFileSync(file, Buffer.from(await res.arrayBuffer()));
