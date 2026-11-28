@@ -40,7 +40,7 @@ export const JUDGES: Judge[] = [
     id: "ledger",
     name: "Judge Ledger",
     title: "the Forensic Accountant",
-    provider: "openrouter",
+    provider: config.models.ledgerProvider,
     model: () => config.models.ledger,
     lean: 0,
     temperament:

@@ -33,6 +33,7 @@ export const config = {
     ollama: env("OLLAMA_API_KEY"),
     openrouter: env("OPENROUTER_API_KEY"),
     typesafe: env("TYPESAFE_API_KEY"),
+    openai: env("OPENAI_API_KEY"),
   },
   typesafeBaseUrl: env("TYPESAFE_BASE_URL"),
   photon: { projectId: env("PHOTON_PROJECT_ID"), projectSecret: env("PHOTON_PROJECT_SECRET") },
@@ -48,11 +49,13 @@ export const config = {
   models: {
     hale: env("JUDGE_HALE_MODEL", "claude-opus-5-5"),
     mercy: env("JUDGE_MERCY_MODEL", "gpt-oss:120b"),
-    ledger: env("JUDGE_LEDGER_MODEL", "openai/gpt-oss-120b"),
+    /** Sprites connectors include OpenAI and TypeSafe but not OpenRouter, so Ledger defaults to OpenAI. */
+    ledgerProvider: env("JUDGE_LEDGER_PROVIDER", "openai") as Provider,
+    ledger: env("JUDGE_LEDGER_MODEL", ({ openai: "gpt-5-mini", openrouter: "openai/gpt-oss-120b", ollama: "deepseek-v3.1:671b" } as Record<string, string>)[env("JUDGE_LEDGER_PROVIDER", "openai")] ?? "gpt-5-mini"),
     chiefProvider: env("CHIEF_JUSTICE_PROVIDER", "anthropic") as Provider,
     chief: env("CHIEF_JUSTICE_MODEL", "claude-opus-5-5"),
     crier: env("CRIER_MODEL", "claude-opus-5-5"),
   },
 };
 
-export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "github" | "elevenlabs" | "apify" | "sprites";
+export type Provider = "anthropic" | "ollama" | "openrouter" | "typesafe" | "openai" | "github" | "elevenlabs" | "apify" | "sprites";

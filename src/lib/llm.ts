@@ -5,7 +5,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { config, type Provider } from "../config.js";
-import { connectorJson, endpoint } from "./connectors.js";
+import { available, connectorJson, endpoint } from "./connectors.js";
 
 export interface AskOptions<S extends z.ZodType> {
   provider: Provider;
@@ -25,7 +25,8 @@ export interface AskResult<T> {
 }
 
 export async function ask<S extends z.ZodType>(o: AskOptions<S>): Promise<AskResult<z.infer<S>>> {
-  if (config.mode === "standin") {
+  // A judge whose connector is not connected yet reads from the script, and the page labels it "demo".
+  if (config.mode === "standin" || !(await available(o.provider))) {
     return { value: o.schema.parse(o.standin()), provider: o.provider, model: "stand-in", standin: true };
   }
   const value =
@@ -81,7 +82,7 @@ async function askOllama<S extends z.ZodType>(o: AskOptions<S>): Promise<z.infer
 }
 
 async function askOpenAICompatible<S extends z.ZodType>(o: AskOptions<S>): Promise<z.infer<S>> {
-  const path = o.provider === "openrouter" ? "/v1/chat/completions" : "/chat/completions";
+  const path = o.provider === "openrouter" || o.provider === "openai" ? "/v1/chat/completions" : "/chat/completions";
   const body = await connectorJson<{ choices?: Array<{ message?: { content?: string } }> }>(o.provider, path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

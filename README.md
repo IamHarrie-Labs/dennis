@@ -16,7 +16,7 @@ To make your own promises, text **LOGIN** to Dennis's iMessage number. He replie
 2. **Three judges argue**, each on a different model, in three rounds: opening, rebuttal aimed at a colleague, and a final vote.
    - Judge Hale, the Hanging Judge (Anthropic)
    - Judge Mercy, the Soft Touch (Ollama Cloud)
-   - Judge Ledger, the Forensic Accountant (OpenRouter)
+   - Judge Ledger, the Forensic Accountant (OpenAI by default; set `JUDGE_LEDGER_PROVIDER` to `typesafe`, `ollama` or `openrouter`)
 3. **The Chief Justice rules**: paid, partial or default.
 4. **Code checks the ruling against the evidence.** A citation of an exhibit that doesn't exist is struck from the record. A ruling the numbers don't support is corrected on the page, with the reason.
 5. **Code carries out the sentence.**
@@ -53,7 +53,7 @@ To make your own promises, text **LOGIN** to Dennis's iMessage number. He replie
 | GitHub | Evidence, and the hired pen's pull requests | Sprites connector |
 | Anthropic | Judge Hale, the Chief Justice, Dennis, the clerk's eyes | Sprites connector |
 | Ollama Cloud | Judge Mercy | Sprites connector |
-| OpenRouter | Judge Ledger | Sprites connector |
+| OpenAI | Judge Ledger (or TypeSafe, Ollama or OpenRouter, set by `JUDGE_LEDGER_PROVIDER`) | Sprites connector |
 | TypeSafeAI | Optional Chief Justice (`CHIEF_JUSTICE_PROVIDER=typesafe`) | Sprites connector |
 | ElevenLabs | Dennis's voice | Sprites connector |
 | Apify | Fact-checks excuses | Sprites connector |
@@ -94,7 +94,7 @@ npx tsx scripts/offline.ts
    ```powershell
    sprite config update -s dennis --url-auth public
    ```
-4. Connect GitHub, Anthropic, Ollama Cloud and OpenRouter in the Fly.io dashboard under **Sprites → Connectors**. ElevenLabs and Apify are optional.
+4. Connect GitHub, Anthropic, Ollama and OpenAI in the Fly.io dashboard under **Sprites → Connectors**. ElevenLabs and Apify are optional. A judge whose connector is missing reads from the script, and the page labels that answer "demo".
 
 ## Tests
 

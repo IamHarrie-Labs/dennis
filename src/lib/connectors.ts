@@ -31,6 +31,10 @@ const DIRECT: Record<Provider, { base: () => string; headers: () => Record<strin
     base: () => "https://openrouter.ai/api",
     headers: () => ({ Authorization: `Bearer ${config.keys.openrouter}` }),
   },
+  openai: {
+    base: () => "https://api.openai.com",
+    headers: () => ({ Authorization: `Bearer ${config.keys.openai}` }),
+  },
   typesafe: {
     base: () => config.typesafeBaseUrl,
     headers: () => ({ Authorization: `Bearer ${config.keys.typesafe}` }),
@@ -58,7 +62,7 @@ export async function available(provider: Provider): Promise<boolean> {
   }
   const key: Record<Provider, string> = {
     github: "always", anthropic: config.keys.anthropic, ollama: config.keys.ollama, openrouter: config.keys.openrouter,
-    typesafe: config.keys.typesafe, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
+    typesafe: config.keys.typesafe, openai: config.keys.openai, elevenlabs: config.elevenlabs.key, apify: config.apifyToken, sprites: config.spritesToken,
   };
   return Boolean(key[provider]);
 }
@@ -70,6 +74,7 @@ const SLUG_HINTS: Record<Provider, string[]> = {
   ollama: ["ollama"],
   openrouter: ["openrouter"],
   typesafe: ["typesafe"],
+  openai: ["openai"],
   elevenlabs: ["elevenlabs"],
   apify: ["apify"],
   sprites: ["sprites"],
@@ -114,6 +119,8 @@ export async function endpoint(provider: Provider): Promise<{ base: string; head
   if (provider === "sprites" && config.spritesToken) return { base: DIRECT.sprites.base(), headers: DIRECT.sprites.headers() };
   if (config.mode === "gateway") {
     const base = (await loadGateway()).get(provider);
+    // Public GitHub data can be read without a connector (at a lower rate limit).
+    if (!base && provider === "github") return { base: DIRECT.github.base(), headers: DIRECT.github.headers() };
     if (!base) throw new Error(`No Sprites connector is connected for "${provider}". Connect it in the Fly.io dashboard.`);
     return { base, headers: {} };
   }
