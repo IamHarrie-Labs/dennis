@@ -10,7 +10,7 @@ const HEADLINES = { paid: "DEBT PAID IN FULL", partial: "PARTIAL PAYMENT RECEIVE
 
 export async function proclaim(d: Dossier, ruling: Ruling, votes: Array<{ judge: string; vote: Vote }>) {
   const tally = votes.map((v) => `${v.judge}: ${v.vote.position} ("${v.vote.reason}")`).join("\n");
-  return ask({
+  const r = await ask({
     provider: config.models.crierProvider,
     model: config.models.crier,
     schema: ProclamationSchema,
@@ -25,9 +25,30 @@ export async function proclaim(d: Dossier, ruling: Ruling, votes: Array<{ judge:
       `${exhibitsText(d)}\n\n` +
       `THE RULING: ${ruling.verdict.toUpperCase()}\n${ruling.majorityReasoning}\n` +
       (ruling.dissent ? `Dissent: ${ruling.dissent}\n` : "") +
-      `\nFinal votes:\n${tally}\n\nWrite the proclamation for ${d.defendant.login}.`,
+      `\nFinal votes:\n${tally}\n\nWrite the proclamation for ${d.defendant.login}. ` +
+      "The roast and the advice are lists of full sentences, each at least eight words.",
     standin: () => standinProclamation(d, ruling),
   });
+  return { ...r, value: tidyProclamation(r.value, standinProclamation(d, ruling), HEADLINES[ruling.verdict]) };
+}
+
+const usable = (line: string) => {
+  const t = line.trim();
+  return t.length >= 12 && t.length <= 320 && t.split(/\s+/).length >= 3 && !/(.)\1{5,}/.test(t);
+};
+
+/** The model writes the words; code keeps them usable. The headline always matches the ruling,
+ *  and a roast or advice list that is empty or junk is replaced from the script. */
+export function tidyProclamation(p: Proclamation, fallback: Proclamation, headline: string): Proclamation {
+  const roast = p.roast.filter(usable).slice(0, 3);
+  const advice = p.advice.filter(usable).slice(0, 3);
+  const words = p.proclamation.trim().split(/\s+/).length;
+  return {
+    headline,
+    proclamation: words >= 20 && !/(.)\1{5,}/.test(p.proclamation) ? p.proclamation.trim() : fallback.proclamation,
+    roast: roast.length ? roast : fallback.roast,
+    advice: advice.length ? advice : fallback.advice,
+  };
 }
 
 function standinProclamation(d: Dossier, ruling: Ruling): Proclamation {

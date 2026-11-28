@@ -102,7 +102,7 @@ npx tsx scripts/offline.ts
 npm test
 ```
 
-There are 17 tests. They cover the guardrails, the evidence measurements, the interest arithmetic, timezone day boundaries, text commands, and a full scripted trial.
+There are 18 tests. They cover the guardrails, the evidence measurements, the interest arithmetic, timezone day boundaries, text commands, and a full scripted trial, and the check that keeps Dennis's proclamation usable.
 
 ## What has and hasn't been verified
 

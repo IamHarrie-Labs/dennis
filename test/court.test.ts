@@ -89,3 +89,15 @@ test("a full stand-in trial runs every round in order", async () => {
   const ruling = events.find((e) => e.type === "ruling");
   assert.ok(ruling && ruling.type === "ruling" && ruling.ruling.verdict !== "paid");
 });
+
+test("Dennis's junk output is replaced and the headline matches the ruling", async () => {
+  const { tidyProclamation } = await import("../src/court/crier.ts");
+  const fallback = { headline: "FOUND IN DEFAULT", proclamation: "fallback", roast: ["A fallback roast line here."], advice: ["A fallback piece of advice."] };
+  const out = tidyProclamation(
+    { headline: "AAAAAAAAAAAAAAAAAAAAA", proclamation: "Hear ye, hear ye! The court finds the debtor in default for want of any commits across the whole seven day term.", roast: ["github", "github"], advice: [] },
+    fallback, "FOUND IN DEFAULT");
+  assert.equal(out.headline, "FOUND IN DEFAULT");
+  assert.deepEqual(out.roast, fallback.roast);
+  assert.deepEqual(out.advice, fallback.advice);
+  assert.match(out.proclamation, /^Hear ye/);
+});
