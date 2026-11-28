@@ -101,3 +101,12 @@ test("Dennis's junk output is replaced and the headline matches the ruling", asy
   assert.deepEqual(out.advice, fallback.advice);
   assert.match(out.proclamation, /^Hear ye/);
 });
+
+test("demo towns never text anyone and are marked as demo in the outbox", async () => {
+  const { createDemoUser, isDemo } = await import("../src/accounts/accounts.ts");
+  const { send, outboxFor } = await import("../src/messaging/imessage.ts");
+  const u = createDemoUser();
+  assert.ok(isDemo(u));
+  assert.equal(await send(u.phone, "Hear ye!", { userId: u.id }), false);
+  assert.equal(outboxFor(u.id)[0]?.status, "demo");
+});

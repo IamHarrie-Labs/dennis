@@ -1,7 +1,7 @@
 // The private pages: sign in, your town, and a promise's ledger.
 
 import { config } from "../config.js";
-import { displayName, type Friend, type User } from "../accounts/accounts.js";
+import { displayName, isDemo, type Friend, type User } from "../accounts/accounts.js";
 import type { CaseRow } from "../lib/db.js";
 import { prettyDay } from "../lib/time.js";
 import { currentDay, deadlineOf, ledgerOf, proofsFor, unitWord, type LedgerRow, type ProofRow, type Promise_ } from "../loans/promises.js";
@@ -43,6 +43,11 @@ export function signinPage(opts: { sent?: boolean; error?: string; devLink?: str
       ${opts.error ? `<p class="flash" role="alert">${esc(opts.error)}</p>` : ""}
       ${opts.devLink ? `<p class="devnote">Local only: iMessage isn't connected here, so this is the link Dennis would have texted: <a href="${esc(opts.devLink)}">${esc(opts.devLink)}</a></p>` : ""}
     </form>
+    ${config.demoControls ? `<form class="panel stack" method="post" action="/demo">
+      <div class="eyebrow on-dark">No iPhone handy?</div>
+      <p class="muted on-dark">Open a private demo town in this browser. Everything works the same, and Dennis's texts show on the page instead of going to a phone.</p>
+      <button class="btn" type="submit">Try a demo town</button>
+    </form>` : ""}
   </section>
   <script>${COPY_JS}</script>`);
 }
@@ -171,7 +176,7 @@ export function townPage(d: TownData): string {
       <ul class="list msgs">
         ${d.outbox.length ? d.outbox.map((m) => `<li>
           <div class="grow"><span class="msg">${esc(m.body)}</span>
-          <span class="meta-line">${ago(m.created_at)} · ${m.status === "sent" ? "Delivered by iMessage" : m.status === "failed" ? `Not delivered: ${esc(m.error ?? "")}` : "Logged (iMessage not connected)"}${m.media ? " · voice note" : ""}</span></div>
+          <span class="meta-line">${ago(m.created_at)} · ${m.status === "sent" ? "Delivered by iMessage" : m.status === "demo" ? "Demo town: shown here instead of texted" : m.status === "failed" ? `Not delivered: ${esc(m.error ?? "")}` : "Logged (iMessage not connected)"}${m.media ? " · voice note" : ""}</span></div>
         </li>`).join("") : `<li class="empty-row">Nothing yet. Dennis speaks after each trial.</li>`}
       </ul>
     </div>
@@ -219,7 +224,7 @@ export function promisePage(user: User, p: Promise_, opts: { flash?: string; err
   const today = currentDay(p.id);
   const proofs: ProofRow[] = proofsFor(p.id);
   const kept = rows.filter((r) => r.verdict === "paid" || r.verdict === "excused").length;
-  const vault = p.vault === "simulated" ? "Simulated (no Sprites API here)" : p.vault === "unavailable" ? "Could not be opened" : p.vault ?? "Opening";
+  const vault = p.vault === "simulated" ? (isDemo(user) ? "Simulated (demo town)" : "Simulated (no Sprites API here)") : p.vault === "unavailable" ? "Could not be opened" : p.vault ?? "Opening";
   return layout(`${p.title} · Dennis`, notch, `
   <a class="backlink" href="/town">← Your town</a>
   <section class="promise-head">

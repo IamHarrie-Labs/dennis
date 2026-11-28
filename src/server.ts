@@ -6,7 +6,7 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { streamSSE } from "hono/streaming";
 import { config, IN_SPRITE } from "./config.js";
 import {
-  createLoginLink, endSession, findOrCreateUser, friendsOf, inviteFriend, normalizeHandle, redeemLoginLink,
+  createDemoUser, createLoginLink, endSession, findOrCreateUser, startSession, friendsOf, inviteFriend, normalizeHandle, redeemLoginLink,
   removeFriend, sessionUser, setName, userByPhone, type User,
 } from "./accounts/accounts.js";
 import { holdHearing, pleadableDay } from "./court/hearing.js";
@@ -34,6 +34,7 @@ const FLASH: Record<string, string> = {
   invited: "Invitation ready. Send your friend the code.",
   removed: "Removed from your town.",
   saved: "Saved.",
+  demo: "Welcome to your demo town. It's private to this browser. Dennis's texts appear under \"What Dennis sent\" instead of going to a phone.",
 };
 const ERRORS: Record<string, string> = {
   title: "Give your promise a short name.",
@@ -79,6 +80,16 @@ app.post("/signin", async (c) => {
   const user = userByPhone(phone);
   if (user) await send(user.phone, `Your link to your town (works once, for 20 minutes):\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
   return c.html(signinPage({ sent: true }));
+});
+
+// Anyone can try a private demo town without iMessage.
+app.post("/demo", (c) => {
+  if (!config.demoControls) return c.notFound();
+  const user = createDemoUser();
+  setCookie(c, COOKIE, startSession(user.id), {
+    httpOnly: true, sameSite: "Lax", path: "/", maxAge: 7 * 86400, secure: config.publicUrl.startsWith("https"),
+  });
+  return c.redirect("/town?ok=demo", 303);
 });
 
 app.get("/auth/:token", (c) => {

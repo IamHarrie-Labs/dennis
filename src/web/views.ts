@@ -220,6 +220,8 @@ button.corner{border:0;cursor:pointer}
 .btn.small{padding:11px 16px;font-size:13.5px}
 .btn.ghost{background:transparent;color:var(--card-ink);box-shadow:inset 0 0 0 1.5px #2a213140}
 .btn.ghost:hover{background:#2a21310d}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn-row form{margin:0}
 .mini{appearance:none;border:0;cursor:pointer;background:var(--shell);color:var(--white);font:600 12px/1 var(--body);padding:8px 12px;border-radius:var(--r-pill)}
 .panel .mini{background:var(--on-shell);color:var(--shell)}
 .iconbtn{appearance:none;border:0;background:transparent;color:var(--on-shell-2);font-size:20px;line-height:1;cursor:pointer;width:30px;height:30px;border-radius:50%}
@@ -432,7 +434,10 @@ export function landing(error?: string, user?: { name: string } | null): string 
         <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
         ${line ? `<div class="line"><span id="line">${esc(line)}</span><button class="mini" type="button" data-copy="${esc(line)}">Copy</button></div>` : `<p class="muted">Dennis's iMessage number appears here once the line is connected.</p>`}
         <p class="muted">He replies with a link to your town. No password, and your number is never shown to anyone.</p>
-        <a class="btn dark" href="${user ? "/town" : "/signin"}">${user ? "Open your town" : "Sign in"}</a>
+        <div class="btn-row">
+          <a class="btn dark" href="${user ? "/town" : "/signin"}">${user ? "Open your town" : "Sign in"}</a>
+          ${!user && config.demoControls ? `<form method="post" action="/demo" class="inline"><button class="btn ghost" type="submit">Try a demo town</button></form>` : ""}
+        </div>
       </div>
       <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
     </div>

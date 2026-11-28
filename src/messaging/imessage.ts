@@ -76,6 +76,7 @@ export async function send(to: string, body: string, opts: { userId?: string | n
   const row = db.prepare("INSERT INTO outbox (user_id, to_phone, body, media, status, created_at) VALUES (?, ?, ?, ?, 'logged', ?)")
     .run(opts.userId ?? null, to, body, opts.audioFile ?? null, now());
   const id = Number(row.lastInsertRowid);
+  if (to.startsWith("demo:")) { db.prepare("UPDATE outbox SET status = 'demo' WHERE id = ?").run(id); return false; }
   if (!im) return false;
   try {
     let space = spaces.get(to);

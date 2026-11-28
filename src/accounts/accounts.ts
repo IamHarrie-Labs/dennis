@@ -42,6 +42,15 @@ export function setName(userId: string, name: string): void {
 }
 export const displayName = (u: User) => u.name || "The debtor";
 
+/** Demo towns let anyone try Dennis without iMessage. Their handle is "demo:<random>", so nothing is ever texted. */
+export const isDemoHandle = (handle: string) => handle.startsWith("demo:");
+export const isDemo = (u: User) => isDemoHandle(u.phone);
+export function createDemoUser(): User {
+  const { user } = findOrCreateUser(`demo:${randomBytes(9).toString("base64url")}`);
+  setName(user.id, "Visitor");
+  return userById(user.id)!;
+}
+
 export function createLoginLink(userId: string): string {
   const token = randomBytes(24).toString("base64url");
   db.prepare("INSERT INTO login_links (token, user_id, expires_at) VALUES (?, ?, ?)")
@@ -54,9 +63,13 @@ export function redeemLoginLink(token: string): string | null {
   const row = db.prepare("SELECT * FROM login_links WHERE token = ?").get(token) as { user_id: string; expires_at: string; used: number } | undefined;
   if (!row || row.used || Date.parse(row.expires_at) < Date.now()) return null;
   db.prepare("UPDATE login_links SET used = 1 WHERE token = ?").run(token);
+  return startSession(row.user_id);
+}
+
+export function startSession(userId: string): string {
   const session = randomBytes(32).toString("base64url");
   db.prepare("INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)")
-    .run(session, row.user_id, new Date(Date.now() + SESSION_DAYS * 86400000).toISOString());
+    .run(session, userId, new Date(Date.now() + SESSION_DAYS * 86400000).toISOString());
   return session;
 }
 
