@@ -81,10 +81,13 @@ const SLUG_HINTS: Record<Provider, string[]> = {
 };
 
 let gatewayBases: Map<Provider, string> | null = null;
+let gatewayLoadedAt = 0;
+const GATEWAY_TTL_MS = 60_000;
 
-/** Reads GET /v1/gateway/list once and remembers each connected provider's base URL. */
+/** Reads GET /v1/gateway/list and remembers each connected provider's base URL for a minute,
+ *  so a connector connected in the dashboard starts working without a restart. */
 async function loadGateway(): Promise<Map<Provider, string>> {
-  if (gatewayBases) return gatewayBases;
+  if (gatewayBases && Date.now() - gatewayLoadedAt < GATEWAY_TTL_MS) return gatewayBases;
   const res = await fetch(`${GATEWAY}/list`);
   if (!res.ok) throw new Error(`Sprites gateway list failed: ${res.status} ${await res.text()}`);
   const body: unknown = await res.json();
@@ -110,6 +113,7 @@ async function loadGateway(): Promise<Map<Provider, string>> {
     if (hit) map.set(p, String(hit.gateway_base_url).replace(/\/$/, ""));
   }
   gatewayBases = map;
+  gatewayLoadedAt = Date.now();
   return map;
 }
 
