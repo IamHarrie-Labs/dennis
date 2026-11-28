@@ -44,13 +44,13 @@ Your page is private. Nights from your promises open only for you, or for someon
 
 ## Which models are at the table
 
-The family runs on free models through the OpenRouter connector. Dennis makes the call and writes his message on Claude, through the Anthropic connector.
+Aunt Hale runs on a free model through the OpenRouter connector. Grandma Mercy and Cousin Ledger run on Claude Haiku, and Dennis makes the call and writes his message on Claude Sonnet, both through the Anthropic connector. Mercy and Ledger started on free models too, but the companies hosting those free models kept turning requests away when they got busy, so they moved to Haiku, which costs about a cent a night.
 
 | Who | Model |
 |---|---|
 | Aunt Hale | NVIDIA Nemotron 3.5 Super |
-| Grandma Mercy | Particle 1 |
-| Cousin Ledger | Baidu ERNIE 5.5 Flash |
+| Grandma Mercy | Claude Haiku 5.5 |
+| Cousin Ledger | Claude Haiku 5.5 |
 | Uncle Dennis | Claude Sonnet 5.5 |
 
 Each one is two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected too, but Ollama's API wants paid credit for every model, so nobody uses it yet.
@@ -63,8 +63,8 @@ Free models get rate-limited and sometimes send back junk. A model that fails is
 |---|---|---|
 | Fly.io Sprites | Dennis runs on one Sprite. Each promise's vault is its own Sprite, saved with checkpoints and rolled back with restores. | Sprites API |
 | GitHub | The receipts, and the "done for you" pull requests | Sprites connector |
-| OpenRouter | Aunt Hale, Grandma Mercy and Cousin Ledger (free models) | Sprites connector |
-| Anthropic | Uncle Dennis, and descriptions of photo proofs | Sprites connector |
+| OpenRouter | Aunt Hale (a free model) | Sprites connector |
+| Anthropic | Uncle Dennis (Sonnet), Grandma Mercy and Cousin Ledger (Haiku), and descriptions of photo proofs | Sprites connector |
 | Pinecone | Remembers past excuses. The index sets itself up with built-in text search. | Sprites connector |
 | Apify | Fact-checks excuses with a web search | Sprites connector |
 | Fish Audio | Dennis's voice note on every night (free model) | Sprites Custom API connector |
@@ -117,7 +117,7 @@ There are 20 tests. They cover the receipt checks, the commit measurements, the 
 ## What's been checked, and what hasn't
 
 Checked on the live Sprite:
-- Full nights with live models on real GitHub data, with the family on OpenRouter and Dennis on Claude, all through Sprites connectors. One takes about 90 seconds.
+- Full nights with live models on real GitHub data, all through Sprites connectors, with no scripted answers. The text is done in about 80 seconds and the voice note follows about 15 seconds later.
 - Real vault Sprites: created with the repo cloned in, saved with a checkpoint on a good day, and rolled back on a bad one. A file added after the first checkpoint was gone after the rollback.
 - Excuses with live models: the family voted, Dennis decided, code marked the day excused, and the excuse went into Pinecone for next time.
 - Fact-checked excuses: Apify searched the web, and Dennis used the result to overrule a family that had voted to believe a half-true excuse about a Cloudflare outage.
