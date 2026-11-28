@@ -1,6 +1,6 @@
-// The hired pen: when a GitHub promise defaults, Dennis's hired pen drafts the missed day's
-// work in the debtor's voice and opens it as a draft pull request. The debtor can merge it
-// (shameful) or beat it. It is opt-in, and it only ever adds a new file on a new branch.
+// Done for you: when a GitHub promise is missed, Uncle Dennis has the day's work drafted and
+// opens it as a draft pull request. You can merge it (embarrassing) or beat it. It is opt-in,
+// and it only ever adds a new file on a new branch.
 
 import { config } from "../config.js";
 import { ask } from "../lib/llm.js";
@@ -25,17 +25,17 @@ export async function hirePen(repo: string, day: string, promise: string, owed: 
     prompt: `Repository: ${repo}\nPromise: ${promise}\nThey owed ${owed} lines on ${day}.\nRecent commit messages:\n${recentMessages.map((m) => `- ${m}`).join("\n") || "- none"}`,
     standin: () => ({
       title: `Uncle Dennis did ${day} for you`,
-      markdown: `# What you should have done on ${day}\n\nYou promised ${owed} lines. I wrote this instead.\n\n1. Open the file you were avoiding.\n2. Write the smallest change that moves it forward.\n3. Commit it with a message that says what changed.\n\nYou can merge this, or you can beat it. Your call.\n\n— Dennis's hired pen`,
+      markdown: `# What you should have done on ${day}\n\nYou promised ${owed} lines. I wrote this instead.\n\n1. Open the file you were avoiding.\n2. Write the smallest change that moves it forward.\n3. Commit it with a message that says what changed.\n\nYou can merge this, or you can beat it. Your call.\n\nUncle Dennis`,
     }),
   });
   const r = await connectorJson<{ default_branch: string }>("github", `/repos/${repo}`);
   const ref = await connectorJson<{ object: { sha: string } }>("github", `/repos/${repo}/git/ref/heads/${encodeURIComponent(r.default_branch)}`);
-  const branch = `dennis/hired-pen-${day}`;
+  const branch = `dennis/done-for-you-${day}`;
   await connectorJson("github", `/repos/${repo}/git/refs`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: ref.object.sha }),
   });
-  await connectorJson("github", `/repos/${repo}/contents/${encodeURIComponent(`dennis/hired-pen-${day}.md`)}`, {
+  await connectorJson("github", `/repos/${repo}/contents/${encodeURIComponent(`dennis/done-for-you-${day}.md`)}`, {
     method: "PUT", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ message: `Uncle Dennis did ${day} for you`, content: Buffer.from(draft.value.markdown).toString("base64"), branch }),
   });
