@@ -101,9 +101,31 @@ const CLIENT_JS = String.raw`
     $("dcard").className = "tcard dcard " + (TINT[v] || "lav");
     $("dverdict").innerHTML = '<div class="eyebrow">Verdict</div><div class="verdict ' + esc(CLS[v]) + '">' + esc(LABEL[v]) + '</div><div class="meta">' + esc(meta) + '</div>';
   }
+  // Dennis's voice: a recorded voice note when ElevenLabs is connected, otherwise the browser's own speech voice.
+  let spoken = "";
+  function crierVoice() {
+    const voices = speechSynthesis.getVoices().filter((v) => /^en(-|_|$)/i.test(v.lang));
+    const prefer = [/daniel/i, /uk english male/i, /george/i, /ryan/i, /arthur/i, /guy/i, /david/i, /mark/i, /male/i, /en-gb/i];
+    for (const re of prefer) { const v = voices.find((x) => re.test(x.name) || re.test(x.lang)); if (v) return v; }
+    return voices[0] || null;
+  }
   function placeAudio() {
     const slot = $("audio-slot");
-    if (slot && audioFile) slot.innerHTML = '<audio controls preload="none" src="/audio/' + esc(CASE.id) + qs + '">Your browser cannot play audio.</audio>';
+    if (!slot) return;
+    if (audioFile) { slot.innerHTML = '<audio controls preload="none" src="/audio/' + esc(CASE.id) + qs + '">Your browser cannot play audio.</audio>'; return; }
+    if (!spoken || !("speechSynthesis" in window) || slot.childElementCount) return;
+    slot.innerHTML = '<button class="btn small dark hear" type="button" aria-pressed="false">&#128264; Hear Dennis</button>';
+    const btn = slot.querySelector("button");
+    btn.addEventListener("click", () => {
+      if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+      const u = new SpeechSynthesisUtterance(spoken);
+      const v = crierVoice(); if (v) u.voice = v;
+      u.rate = 0.92; u.pitch = 0.75;
+      u.onstart = () => { btn.innerHTML = "&#9632; Stop"; btn.setAttribute("aria-pressed", "true"); };
+      u.onend = u.onerror = () => { btn.innerHTML = "&#128264; Hear Dennis"; btn.setAttribute("aria-pressed", "false"); };
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    });
   }
 
   function handle(e) {
@@ -176,6 +198,7 @@ const CLIENT_JS = String.raw`
           '<div class="col"><div class="eyebrow">The advice</div><ul>' + p.advice.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div></div>' +
           '<div class="sig">Signed, Dennis</div></div><span class="corner dark" aria-hidden="true">D</span></div>';
         show("proclamation-section");
+        spoken = [p.headline + ".", p.proclamation, p.roast[0] || ""].join(" ");
         placeAudio();
         break;
       }
