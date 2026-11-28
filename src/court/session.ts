@@ -21,18 +21,18 @@ export function openCourt(login: string, repo?: string): string {
   const emit = (e: Parameters<typeof recordEvent>[1]) => recordEvent(id, e);
   (async () => {
     try {
-      emit({ type: "status", text: `The bailiff is collecting evidence from ${login}'s GitHub.` });
+      emit({ type: "status", text: `Pulling up ${login}'s GitHub.` });
       const dossier = await gatherEvidence(login, repo, OPEN_COURT_TERMS);
       await runTrial(dossier, emit);
       const last = caseEvents(id).map((r) => r.event).reverse().find((ev) => ev.type === "proclamation");
       if (last && last.type === "proclamation") {
-        emit({ type: "status", text: "Dennis is clearing his throat." });
+        emit({ type: "status", text: "Uncle Dennis is recording a voice note." });
         const audio = await speak(id, `${last.proclamation.proclamation} ${last.proclamation.roast[0] ?? ""}`).catch((err) => { console.error("[voice]", err); return null; });
         if (audio) emit({ type: "audio", file: audio });
       }
     } catch (e) {
       const msg = e instanceof EvidenceError ? e.message : `${e instanceof Error ? e.message : e}`;
-      emit({ type: "error", text: `The trial collapsed: ${msg.slice(0, 300)}` });
+      emit({ type: "error", text: `Something went wrong: ${msg.slice(0, 300)}` });
       if (!(e instanceof EvidenceError)) console.error(`[case ${id}]`, e);
     } finally {
       emit({ type: "adjourned" });

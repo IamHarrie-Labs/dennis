@@ -40,7 +40,7 @@ test("no work means the only possible verdict is default", () => {
   assert.deepEqual(allowedVerdicts(d), ["default"]);
   const c = clampVerdict("paid", d);
   assert.equal(c.verdict, "default");
-  assert.match(c.overridden!, /cannot find "paid"/);
+  assert.match(c.overridden!, /can't be "kept it"/);
 });
 
 test("meeting the terms rules out default", () => {
@@ -109,4 +109,12 @@ test("demo towns never text anyone and are marked as demo in the outbox", async 
   assert.ok(isDemo(u));
   assert.equal(await send(u.phone, "Hear ye!", { userId: u.id }), false);
   assert.equal(outboxFor(u.id)[0]?.status, "demo");
+});
+
+test("humanize strips the mechanical signs of machine writing", async () => {
+  const { humanize, humanizeDeep } = await import("../src/lib/humanize.ts");
+  assert.equal(humanize("Additionally, this commit serves as a testament to your effort — truly."), "This commit is proof of your effort, truly.");
+  assert.equal(humanize("You did 3–5 days of work. I hope this helps!"), "You did 3-5 days of work.");
+  assert.equal(humanize("He\u2019s showcasing \u201Creal\u201D work in order to delve into it."), "He's showing \"real\" work to dig into it.");
+  assert.deepEqual(humanizeDeep({ position: "paid", reason: "Moreover, it underscores the gap." }), { position: "paid", reason: "It shows the gap." });
 });

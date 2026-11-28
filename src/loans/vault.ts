@@ -71,31 +71,31 @@ const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
 /** Creates the vault Sprite and locks the collateral. */
 export async function openVault(promiseId: string, repo: string | null): Promise<VaultOutcome> {
-  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: "v0", note: isDemoPromise(promiseId) ? "Demo town: the vault is simulated." : "Vault simulated: the Sprites API is not connected here." };
+  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: "v0", note: isDemoPromise(promiseId) ? "Demo: your vault is pretend." : "Your vault is pretend here: the Sprites API isn't connected." };
   const name = vaultName(promiseId);
   await api("/v1/sprites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
   await exec(name, repo
     ? `mkdir -p /vault/proofs && git clone --quiet https://github.com/${shellQuote(repo).slice(1, -1)}.git /vault/repo`
     : "mkdir -p /vault/proofs");
   const id = await checkpoint(name, "Collateral locked");
-  return { simulated: false, checkpoint: id, note: `Collateral locked in ${name} at checkpoint ${id}.` };
+  return { simulated: false, checkpoint: id, note: `Your work is locked in your vault (${name}, checkpoint ${id}).` };
 }
 
 /** A paid day: bring the vault copy up to date and keep it with a checkpoint. */
 export async function keepDay(promiseId: string, repo: string | null, day: string, simIndex: number): Promise<VaultOutcome> {
-  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: `v${simIndex}`, note: `Vault (simulated) checkpoint v${simIndex} keeps ${day}.` };
+  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: `v${simIndex}`, note: `Saved ${day} in your vault (pretend checkpoint v${simIndex}).` };
   const name = vaultName(promiseId);
   if (repo) await exec(name, "cd /vault/repo && git pull --quiet --ff-only");
   const id = await checkpoint(name, `Paid ${day}`);
-  return { simulated: false, checkpoint: id, note: `Checkpoint ${id} keeps ${day}.` };
+  return { simulated: false, checkpoint: id, note: `Saved ${day} in your vault (checkpoint ${id}).` };
 }
 
 /** A default: restore the vault to the last paid checkpoint. */
 export async function repossess(promiseId: string, to: string, day: string): Promise<VaultOutcome> {
-  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: to, note: `Vault (simulated) restored to ${to}. ${day} is repossessed.` };
+  if (!(await vaultIsReal(promiseId))) return { simulated: true, checkpoint: to, note: `I took ${day} back. Your vault is rolled back to ${to} (pretend vault).` };
   const name = vaultName(promiseId);
   await streamResult(await api(`/v1/sprites/${name}/checkpoints/${encodeURIComponent(to)}/restore`, { method: "POST" }));
-  return { simulated: false, checkpoint: to, note: `Vault restored to checkpoint ${to}. ${day} is repossessed.` };
+  return { simulated: false, checkpoint: to, note: `I took ${day} back. Your vault is rolled back to checkpoint ${to}.` };
 }
 
 /** Files a photo proof into the vault, so it rises and falls with the checkpoints. */

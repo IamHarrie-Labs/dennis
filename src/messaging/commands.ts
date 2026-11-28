@@ -37,33 +37,33 @@ export function parseCommand(raw: string): Command {
 }
 
 const HELP = [
-  "I'm Dennis, the town crier of the Debtors' Court.",
-  "LOGIN: get a link to your town",
-  "STATUS: what you owe today",
-  "DONE <what you did>: send a note as proof (or just send a photo)",
-  "EXCUSE <why>: plead a bad day before the bench",
-  "STOP: stop hearing about someone else's town",
+  "It's your Uncle Dennis. Here's what you can text me:",
+  "LOGIN: a link to your page",
+  "STATUS: what you owe me today",
+  "DONE <what you did>: send proof as a note (or just send a photo)",
+  "EXCUSE <why>: tell me why you missed a day",
+  "STOP: stop getting updates about someone else",
 ].join("\n");
 
-const loginText = (userId: string) => `Your link to your town (works once, for 20 minutes):\n${config.publicUrl}/auth/${createLoginLink(userId)}`;
+const loginText = (userId: string) => `Here's your link. It works once, for 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(userId)}`;
 
 export async function handleInbound(m: Inbound, reply: (body: string) => Promise<void>): Promise<void> {
   const existing = userByPhone(m.from);
 
   if (m.attachment) {
-    if (!existing) { await reply(`Hear ye! I'm Dennis. Text LOGIN to start your own town first.`); return; }
+    if (!existing) { await reply(`Hey, it's Uncle Dennis. Text LOGIN first so I know who you are.`); return; }
     const p = proofPromise(existing.id);
-    if (!p) { await reply("You have no promise that takes photo proof. Make one in your town first. Text LOGIN for a link."); return; }
+    if (!p) { await reply("You haven't made me a promise that takes photos yet. Text LOGIN and set one up."); return; }
     const bytes = await m.attachment.read();
     const ext = (m.attachment.mimeType.split("/")[1] ?? "bin").replace(/[^a-z0-9]/g, "").slice(0, 5) || "bin";
     const name = `${newId()}.${ext}`;
     const dir = join(config.dbPath, "..", "proofs");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, name), bytes);
-    const description = await describePhoto(bytes, m.attachment.mimeType, p.title).catch(() => "A photo was submitted. The clerk could not examine it.");
+    const description = await describePhoto(bytes, m.attachment.mimeType, p.title).catch(() => "A photo came in, but I couldn't get a good look at it.");
     const r = addProof(p, "photo", description, { path: join(dir, name), mime: m.attachment.mimeType });
     await storeProof(p.id, name, bytes).catch((e) => console.error("[vault] proof", e));
-    if (r) await reply(`Exhibit received for "${p.title}" on ${prettyDay(r.day)}: ${r.count} of ${r.owed} ${unitWord(p, r.owed)}.\nThe clerk notes: ${description}`);
+    if (r) await reply(`Got it. "${p.title}", ${prettyDay(r.day)}: that's ${r.count} of ${r.owed} ${unitWord(p, r.owed)}.\nWhat I see: ${description}`);
     return;
   }
 
@@ -71,22 +71,22 @@ export async function handleInbound(m: Inbound, reply: (body: string) => Promise
 
   if (cmd.kind === "join") {
     const f = acceptInvite(cmd.code, m.from);
-    if (!f) { await reply("That code doesn't match any town. Check it with the person who invited you."); return; }
+    if (!f) { await reply("That code doesn't match anyone. Check it with whoever sent it to you."); return; }
     const owner = userById(f.user_id);
-    await reply(`Welcome to ${owner ? displayName(owner) : "their"} town, ${f.name}. You'll hear every verdict. Reply STOP to leave.`);
-    if (owner) await send(owner.phone, `${f.name} joined your town. They'll hear every verdict from now on.`, { userId: owner.id });
+    await reply(`Hey ${f.name}, it's Uncle Dennis. I'll keep you posted on ${owner ? displayName(owner) : "them"}. Text STOP any time to stop.`);
+    if (owner) await send(owner.phone, `${f.name} is in. They'll hear how you're doing from now on.`, { userId: owner.id });
     return;
   }
   if (cmd.kind === "stop") {
     const n = stopAll(m.from);
-    await reply(n ? "You've left. You won't hear any more verdicts." : "You weren't following anyone's town. Nothing to stop.");
+    await reply(n ? "Done. You won't hear from me about them anymore." : "You weren't getting updates about anyone. Nothing to stop.");
     return;
   }
 
   // Everything else belongs to debtors. Texting Dennis is how you sign up.
   const { user, created } = existing ? { user: existing, created: false } : findOrCreateUser(m.from);
   if (created) {
-    await reply(`Hear ye! I'm Dennis, the town crier. Make a promise, and three judges will check every night whether you kept it. I'll tell your friends.\n\nWhat should I call you? Reply "call me" and your first name.\n\n${loginText(user.id)}`);
+    await reply(`Hey, it's your Uncle Dennis. Make me a promise and I'll check every night that you kept it. The family will have opinions, trust me.\n\nWhat should I call you? Reply "call me" and your first name.\n\n${loginText(user.id)}`);
     return;
   }
 
@@ -95,23 +95,23 @@ export async function handleInbound(m: Inbound, reply: (body: string) => Promise
     case "login": await reply(loginText(user.id)); return;
     case "name": {
       setName(user.id, cmd.name);
-      await reply(`Noted. The town will know you as ${cmd.name.slice(0, 40)}.`);
+      await reply(`Got it, ${cmd.name.slice(0, 40)}.`);
       return;
     }
     case "status": {
       const ps = activePromisesOf(user.id);
-      if (!ps.length) { await reply("You owe nothing. Suspicious. Text LOGIN to make a promise."); return; }
+      if (!ps.length) { await reply("You don't owe me anything. Suspicious. Text LOGIN to make a promise."); return; }
       await reply(ps.map((p) => {
         const d = currentDay(p.id);
-        return d ? `"${p.title}": ${d.owed} ${unitWord(p, d.owed)} due ${prettyDay(d.day)}.` : `"${p.title}": nothing due.`;
+        return d ? `"${p.title}": you owe me ${d.owed} ${unitWord(p, d.owed)} by ${prettyDay(d.day)}.` : `"${p.title}": nothing due.`;
       }).join("\n"));
       return;
     }
     case "proof": {
       const p = proofPromise(user.id);
-      if (!p) { await reply("You have no promise that takes notes as proof. GitHub promises are checked from your commits."); return; }
+      if (!p) { await reply("None of your promises take notes. For GitHub ones I just check your commits."); return; }
       const r = addProof(p, "note", cmd.text);
-      if (r) await reply(`Noted for "${p.title}" on ${prettyDay(r.day)}: ${r.count} of ${r.owed} ${unitWord(p, r.owed)}.`);
+      if (r) await reply(`Got it. "${p.title}", ${prettyDay(r.day)}: ${r.count} of ${r.owed} ${unitWord(p, r.owed)}.`);
       return;
     }
     case "excuse":
@@ -120,11 +120,11 @@ export async function handleInbound(m: Inbound, reply: (body: string) => Promise
         const day = pleadableDay(p);
         if (day) {
           holdHearing(p, user, day, cmd.text);
-          await reply(`The bench will hear your excuse for ${prettyDay(day.day)}. Dennis will text you the ruling.`);
+          await reply(`Alright, I'll run your excuse for ${prettyDay(day.day)} past the family. I'll text you what we decide.`);
           return;
         }
       }
-      await reply(cmd.kind === "excuse" ? "There's no recent bad day to plead. Save it for when you need it." : HELP);
+      await reply(cmd.kind === "excuse" ? "You haven't missed anything lately. Save the excuse for when you need it." : HELP);
       return;
     }
   }

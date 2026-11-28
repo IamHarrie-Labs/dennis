@@ -8,7 +8,7 @@ import { currentDay, deadlineOf, ledgerOf, proofsFor, unitWord, type LedgerRow, 
 import type { OutboxRow } from "../messaging/imessage.js";
 import { ICON_ARROW, VERDICT_LABEL, VERDICT_TINT, ago, esc, layout, ring, COPY_JS } from "./views.js";
 
-const LABEL: Record<string, string> = { ...VERDICT_LABEL, excused: "Excused" };
+const LABEL: Record<string, string> = { ...VERDICT_LABEL, excused: "Let it slide" };
 const TINT: Record<string, string> = { ...VERDICT_TINT, excused: "lav" };
 
 function lineBlock(): string {
@@ -20,17 +20,17 @@ function lineBlock(): string {
 // ---------------------------------------------------------------- sign in
 
 export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string } = {}): string {
-  const notch = `<a class="seg" href="/">Open court</a><span class="seg on">Your town</span>`;
+  const notch = `<a class="seg" href="/">Anyone's GitHub</a><span class="seg on">Your page</span>`;
   return layout("Sign in · Dennis", notch, `
   <section class="narrow">
     <h1 class="h-xl">Sign in by text</h1>
-    <p class="lede">Dennis has no passwords. Text him and he replies with a link that signs you in.</p>
+    <p class="lede">No passwords. Text Uncle Dennis and he sends you a link that signs you in.</p>
     <div class="tcard sand">
       <div class="tcard-body stack">
         <div class="eyebrow">Fastest</div>
         <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
         ${lineBlock()}
-        <p class="muted">New here? Texting Dennis creates your town. Your number is only used to talk to you.</p>
+        <p class="muted">New here? Just text him and he'll set you up. Your number is only used to talk to you.</p>
       </div>
       <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
     </div>
@@ -45,8 +45,8 @@ export function signinPage(opts: { sent?: boolean; error?: string; devLink?: str
     </form>
     ${config.demoControls ? `<form class="panel stack" method="post" action="/demo">
       <div class="eyebrow on-dark">No iPhone handy?</div>
-      <p class="muted on-dark">Open a private demo town in this browser. Everything works the same, and Dennis's texts show on the page instead of going to a phone.</p>
-      <button class="btn" type="submit">Try a demo town</button>
+      <p class="muted on-dark">Try it in this browser instead. Everything works the same, and Dennis's texts show up on the page instead of on a phone.</p>
+      <button class="btn" type="submit">Try it without a phone</button>
     </form>` : ""}
   </section>
   <script>${COPY_JS}</script>`);
@@ -73,8 +73,8 @@ function promiseCard(p: Promise_): string {
   const tint = s.last?.verdict ? TINT[s.last.verdict] : "lav";
   const due = s.today ? deadlineOf(p, s.today.day) : null;
   const status = p.status === "active"
-    ? (s.today ? `${prettyDay(s.today.day)} · court at ${due!.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: p.tz })}` : "Waiting for the court")
-    : p.status === "paid_off" ? "Paid in full" : "Closed";
+    ? (s.today ? `${prettyDay(s.today.day)} · Dennis checks at ${due!.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: p.tz })}` : "Waiting on Dennis")
+    : p.status === "paid_off" ? "All square" : "Done";
   return `<article class="tcard ${tint}">
     <div class="tcard-body">
       <div class="who"><span class="mono" aria-hidden="true">${p.kind === "github" ? "G" : "P"}</span>
@@ -89,8 +89,8 @@ function promiseCard(p: Promise_): string {
         <span class="when">${esc(status)}</span>
       </div>
       <div class="actions">
-        <a class="btn small dark" href="/promise/${esc(p.id)}">Open ledger</a>
-        ${config.demoControls && p.status === "active" && s.today ? `<form method="post" action="/promise/${esc(p.id)}/court" class="inline"><button class="btn small ghost" type="submit">Hold court now</button></form>` : ""}
+        <a class="btn small dark" href="/promise/${esc(p.id)}">Open</a>
+        ${config.demoControls && p.status === "active" && s.today ? `<form method="post" action="/promise/${esc(p.id)}/court" class="inline"><button class="btn small ghost" type="submit">Check now</button></form>` : ""}
       </div>
     </div>
     <a class="corner" href="/promise/${esc(p.id)}" aria-label="Open the ledger for ${esc(p.title)}">${ICON_ARROW}</a>
@@ -98,33 +98,33 @@ function promiseCard(p: Promise_): string {
 }
 
 export function townPage(d: TownData): string {
-  const notch = `<a class="seg" href="/">Open court</a><span class="seg on">Your town</span>`;
+  const notch = `<a class="seg" href="/">Anyone's GitHub</a><span class="seg on">Your page</span>`;
   const name = displayName(d.user);
   const active = d.promises.filter((p) => p.status === "active");
   const friendsActive = d.friends.filter((f) => f.status === "active").length;
-  return layout("Your town · Dennis", notch, `
+  return layout("Your page · Dennis", notch, `
   <section class="town-head">
     <div>
-      <div class="kicker">Your town</div>
-      <h1 class="h-xl">Good to see you, ${esc(d.user.name ?? "debtor")}.</h1>
-      <p class="lede">${active.length ? `${active.length} open loan${active.length === 1 ? "" : "s"}. Court sits every night.` : "No open loans. The court is bored."}</p>
+      <div class="kicker">Your page</div>
+      <h1 class="h-xl">Hey ${esc(d.user.name ?? "kid")}.</h1>
+      <p class="lede">${active.length ? `You owe Uncle Dennis on ${active.length} promise${active.length === 1 ? "" : "s"}. He checks every night.` : "You don't owe Dennis anything. He finds that suspicious."}</p>
     </div>
     <div class="stats">
-      <div><b>${active.length}</b><span>open loans</span></div>
+      <div><b>${active.length}</b><span>promises</span></div>
       <div><b>${friendsActive}</b><span>friends listening</span></div>
-      <div><b>${d.cases.length}</b><span>trials heard</span></div>
+      <div><b>${d.cases.length}</b><span>nights checked</span></div>
     </div>
   </section>
   ${d.flash ? `<p class="ok" role="status">${esc(d.flash)}</p>` : ""}
   ${d.error ? `<p class="flash" role="alert">${esc(d.error)}</p>` : ""}
 
   <section class="sec">
-    <div class="sec-head"><h2>Your promises</h2><span class="sub">Signed with your work as collateral</span></div>
+    <div class="sec-head"><h2>Your promises</h2><span class="sub">Your work is the collateral</span></div>
     <div class="promises">
-      <div class="promise-grid">${d.promises.length ? d.promises.map(promiseCard).join("") : `<div class="empty">No loans yet. Sign one on the right, and the court sits tonight.</div>`}</div>
+      <div class="promise-grid">${d.promises.length ? d.promises.map(promiseCard).join("") : `<div class="empty">No promises yet. Make one on the right and Dennis checks tonight.</div>`}</div>
       <article class="tcard lav new-promise">
         <form class="tcard-body stack" method="post" action="/promises">
-          <div class="eyebrow">New loan</div>
+          <div class="eyebrow">New promise</div>
           <label class="field light"><span>What are you promising?</span>
             <input id="title" name="title" required maxlength="80" placeholder="Finish the landing page"></label>
           <fieldset class="seg-input">
@@ -140,12 +140,12 @@ export function townPage(d: TownData): string {
             <label class="field light"><span>For how many days</span>
               <select id="days" name="days"><option>3</option><option>5</option><option selected>7</option><option>14</option><option>30</option></select></label>
           </div>
-          <label class="field light"><span>Court sits at</span>
+          <label class="field light"><span>Dennis checks at</span>
             <select id="hour" name="hour">${[18, 19, 20, 21, 22, 23].map((h) => `<option value="${h}"${h === 22 ? " selected" : ""}>${h - 12}pm</option>`).join("")}</select></label>
           <label class="check" data-for="github"><input type="checkbox" name="pen" value="1"><span>Let the hired pen open a draft pull request when I default</span></label>
           <input type="hidden" name="tz" id="tz" value="UTC">
-          <button class="btn dark" type="submit">Sign the loan</button>
-          <p class="muted small">Miss a day and 20% interest is added. Your work goes into a vault on its own Sprite.</p>
+          <button class="btn dark" type="submit">Make the promise</button>
+          <p class="muted small">Miss a day and you owe him 20% extra. Your work goes into a vault on its own Sprite.</p>
         </form>
       </article>
     </div>
@@ -153,12 +153,12 @@ export function townPage(d: TownData): string {
 
   <section class="sec two-col">
     <div class="panel">
-      <div class="sec-head tight"><h2>Your town's people</h2></div>
-      <p class="muted on-dark">Only people you invite hear your verdicts. Each friend joins by texting Dennis their code, and can text STOP any time.</p>
+      <div class="sec-head tight"><h2>Who hears about it</h2></div>
+      <p class="muted on-dark">Only people you invite hear how you're doing. Each one joins by texting Dennis their code, and can text STOP any time.</p>
       <ul class="list">
         ${d.friends.length ? d.friends.map((f) => `<li>
           <span class="mono sm" aria-hidden="true">${esc(f.name[0]?.toUpperCase() ?? "?")}</span>
-          <div class="grow"><b>${esc(f.name)}</b><span>${f.status === "active" ? "Listening" : f.status === "stopped" ? "Left your town" : `Waiting: ask them to text <b>JOIN ${esc(f.code)}</b> to Dennis`}</span></div>
+          <div class="grow"><b>${esc(f.name)}</b><span>${f.status === "active" ? "Listening" : f.status === "stopped" ? "Stopped getting updates" : `Waiting: ask them to text <b>JOIN ${esc(f.code)}</b> to Dennis`}</span></div>
           ${f.status === "invited" ? `<button class="mini" type="button" data-copy="JOIN ${esc(f.code)}">Copy</button>` : `<span class="pill ${f.status === "active" ? "paid" : "soft"} small"><i></i>${f.status === "active" ? "Active" : "Stopped"}</span>`}
           <form method="post" action="/friends/${esc(f.id)}/remove" class="inline"><button class="iconbtn" type="submit" aria-label="Remove ${esc(f.name)}">×</button></form>
         </li>`).join("") : `<li class="empty-row">No one yet. Accountability works better with an audience.</li>`}
@@ -176,19 +176,19 @@ export function townPage(d: TownData): string {
       <ul class="list msgs">
         ${d.outbox.length ? d.outbox.map((m) => `<li>
           <div class="grow"><span class="msg">${esc(m.body)}</span>
-          <span class="meta-line">${ago(m.created_at)} · ${m.status === "sent" ? "Delivered by iMessage" : m.status === "demo" ? "Demo town: shown here instead of texted" : m.status === "failed" ? `Not delivered: ${esc(m.error ?? "")}` : "Logged (iMessage not connected)"}${m.media ? " · voice note" : ""}</span></div>
-        </li>`).join("") : `<li class="empty-row">Nothing yet. Dennis speaks after each trial.</li>`}
+          <span class="meta-line">${ago(m.created_at)} · ${m.status === "sent" ? "Delivered by iMessage" : m.status === "demo" ? "Demo: shown here instead of texted" : m.status === "failed" ? `Not delivered: ${esc(m.error ?? "")}` : "Logged (iMessage not connected)"}${m.media ? " · voice note" : ""}</span></div>
+        </li>`).join("") : `<li class="empty-row">Nothing yet. Dennis texts you after every check.</li>`}
       </ul>
     </div>
   </section>
 
   <section class="sec">
-    <div class="sec-head"><h2>Recent trials</h2><span class="sub">Private to you, unless you share a link</span></div>
+    <div class="sec-head"><h2>Recent nights</h2><span class="sub">Private to you, unless you share a link</span></div>
     ${d.cases.length ? `<div class="table">${d.cases.map((c) => `<a class="row link" href="/case/${esc(c.id)}">
-      <span class="pill ${esc(c.verdict ?? "soft")} small"><i></i>${esc(c.kind === "hearing" ? "Hearing" : LABEL[c.verdict ?? ""] ?? "—")}</span>
+      <span class="pill ${esc(c.verdict ?? "soft")} small"><i></i>${esc(c.kind === "hearing" ? "Excuse" : LABEL[c.verdict ?? ""] ?? "-")}</span>
       <span class="t">${esc(c.repo ?? "")}</span>
       <span class="s">${esc(c.headline ?? "")} · ${c.day ? esc(prettyDay(c.day)) : ago(c.created_at)}</span></a>`).join("")}</div>`
-      : `<div class="empty">No trials yet. Sign a loan and the court will sit tonight.</div>`}
+      : `<div class="empty">Nothing yet. Make a promise and Dennis checks tonight.</div>`}
   </section>
 
   <section class="sec">
@@ -219,14 +219,14 @@ export function townPage(d: TownData): string {
 // ---------------------------------------------------------------- a promise's ledger
 
 export function promisePage(user: User, p: Promise_, opts: { flash?: string; error?: string; pleadable: LedgerRow | undefined; excuses: Array<{ day: string; text: string; ruling: string | null; reason: string | null; case_id: string | null }> }): string {
-  const notch = `<a class="seg" href="/town">Your town</a><span class="seg on">Ledger</span>`;
+  const notch = `<a class="seg" href="/town">Your page</a><span class="seg on">Promise</span>`;
   const rows = ledgerOf(p.id);
   const today = currentDay(p.id);
   const proofs: ProofRow[] = proofsFor(p.id);
   const kept = rows.filter((r) => r.verdict === "paid" || r.verdict === "excused").length;
-  const vault = p.vault === "simulated" ? (isDemo(user) ? "Simulated (demo town)" : "Simulated (no Sprites API here)") : p.vault === "unavailable" ? "Could not be opened" : p.vault ?? "Opening";
+  const vault = p.vault === "simulated" ? (isDemo(user) ? "Pretend (demo)" : "Pretend (no Sprites API here)") : p.vault === "unavailable" ? "Couldn't be opened" : p.vault ?? "Opening";
   return layout(`${p.title} · Dennis`, notch, `
-  <a class="backlink" href="/town">← Your town</a>
+  <a class="backlink" href="/town">← Your page</a>
   <section class="promise-head">
     <div class="tcard ${rows.filter((r) => r.verdict).at(-1)?.verdict ? TINT[rows.filter((r) => r.verdict).at(-1)!.verdict!] : "lav"}">
       <div class="tcard-body">
@@ -239,54 +239,54 @@ export function promisePage(user: User, p: Promise_, opts: { flash?: string; err
         </div></div>
         <dl class="facts">
           <div><dt>Daily</dt><dd>${p.base_amount} ${unitWord(p, p.base_amount)}</dd></div>
-          <div><dt>Interest</dt><dd>${p.interest_pct}% on missed work</dd></div>
-          <div><dt>Court sits</dt><dd>${p.deadline_hour - 12}pm, ${esc(p.tz)}</dd></div>
+          <div><dt>If you miss</dt><dd>${p.interest_pct}% extra</dd></div>
+          <div><dt>Dennis checks</dt><dd>${p.deadline_hour - 12}pm, ${esc(p.tz)}</dd></div>
           <div><dt>Vault</dt><dd>${esc(vault)}</dd></div>
         </dl>
-        ${config.demoControls && p.status === "active" && today ? `<form method="post" action="/promise/${esc(p.id)}/court" class="inline"><button class="btn dark" type="submit">Hold court for ${esc(prettyDay(today.day))} now</button></form>
-          <p class="muted small">Demo control: holds the trial before the deadline, like fast-forwarding the clock.</p>` : ""}
+        ${config.demoControls && p.status === "active" && today ? `<form method="post" action="/promise/${esc(p.id)}/court" class="inline"><button class="btn dark" type="submit">Check ${esc(prettyDay(today.day))} now</button></form>
+          <p class="muted small">Demo button: Dennis checks early, like skipping ahead to tonight.</p>` : ""}
       </div>
     </div>
     ${p.kind === "proof" && today ? `<form class="panel stack" method="post" action="/promise/${esc(p.id)}/proof" enctype="multipart/form-data">
       <div class="sec-head tight"><h2>Send proof</h2><span class="sub">${esc(prettyDay(today.day))}</span></div>
-      <p class="muted on-dark">Text a photo to Dennis, or add it here. ${proofsFor(p.id, today.day).length} of ${today.owed} received for today.</p>
+      <p class="muted on-dark">Text Dennis a photo, or add it here. ${proofsFor(p.id, today.day).length} of ${today.owed} in for today.</p>
       <label class="field"><span>A note</span><input id="note" name="note" maxlength="300" placeholder="Ran 5km before work"></label>
       <label class="field"><span>A photo</span><input id="photo" name="photo" type="file" accept="image/*"></label>
       <button class="btn" type="submit">Submit proof</button>
     </form>` : ""}
     ${opts.pleadable ? `<form class="panel stack" method="post" action="/promise/${esc(p.id)}/excuse">
-      <div class="sec-head tight"><h2>Plead an excuse</h2><span class="sub">${esc(prettyDay(opts.pleadable.day))}</span></div>
-      <p class="muted on-dark">The bench will hear it. One accepted excuse a week waives that day's interest. You can also text it to Dennis.</p>
+      <div class="sec-head tight"><h2>Got an excuse?</h2><span class="sub">${esc(prettyDay(opts.pleadable.day))}</span></div>
+      <p class="muted on-dark">The family will hear you out. If they buy it, you don't pay extra for that day. One a week. You can also just text it to Dennis.</p>
       <label class="field"><span>Your excuse</span><textarea id="excuse" name="excuse" required maxlength="600" rows="3" placeholder="The power was out from 6pm"></textarea></label>
-      <button class="btn" type="submit">Plead before the bench</button>
+      <button class="btn" type="submit">Tell Dennis</button>
     </form>` : ""}
   </section>
   ${opts.flash ? `<p class="ok" role="status">${esc(opts.flash)}</p>` : ""}
   ${opts.error ? `<p class="flash" role="alert">${esc(opts.error)}</p>` : ""}
 
   <section class="sec">
-    <div class="sec-head"><h2>The ledger</h2><span class="sub">Every number here is set by code after the ruling</span></div>
+    <div class="sec-head"><h2>Every night so far</h2><span class="sub">The numbers update after every check</span></div>
     <div class="table scroll"><table class="ledger">
-      <thead><tr><th scope="col">Day</th><th scope="col">Owed</th><th scope="col">Paid</th><th scope="col">Verdict</th><th scope="col">Interest</th><th scope="col">Vault</th><th scope="col"><span class="sr">Trial</span></th></tr></thead>
+      <thead><tr><th scope="col">Day</th><th scope="col">Owed</th><th scope="col">Done</th><th scope="col">Dennis said</th><th scope="col">Extra</th><th scope="col">Vault</th><th scope="col"><span class="sr">Details</span></th></tr></thead>
       <tbody>${rows.map((r) => `<tr>
         <td>${esc(prettyDay(r.day))}</td>
         <td class="num">${r.owed}</td>
         <td class="num">${r.verdict ? r.paid : "—"}</td>
-        <td>${r.verdict ? `<span class="pill ${esc(r.verdict === "excused" ? "soft" : r.verdict)} small"><i></i>${esc(LABEL[r.verdict])}</span>` : r.case_id ? `<span class="pill soft small"><i></i>In session</span>` : `<span class="on-dark">Open</span>`}</td>
+        <td>${r.verdict ? `<span class="pill ${esc(r.verdict === "excused" ? "soft" : r.verdict)} small"><i></i>${esc(LABEL[r.verdict])}</span>` : r.case_id ? `<span class="pill soft small"><i></i>Checking</span>` : `<span class="on-dark">Open</span>`}</td>
         <td class="num">${r.interest ? `+${r.interest}` : "—"}</td>
-        <td>${r.checkpoint ? `Kept at ${esc(r.checkpoint)}` : r.restored_to ? `Restored to ${esc(r.restored_to)}` : "—"}${r.pen_url ? ` · <a href="${esc(r.pen_url)}" target="_blank" rel="noopener">hired pen</a>` : ""}</td>
-        <td>${r.case_id ? `<a class="mini-link" href="/case/${esc(r.case_id)}">Trial</a>` : ""}</td>
+        <td>${r.checkpoint ? `Saved at ${esc(r.checkpoint)}` : r.restored_to ? `Rolled back to ${esc(r.restored_to)}` : "-"}${r.pen_url ? ` · <a href="${esc(r.pen_url)}" target="_blank" rel="noopener">done for you</a>` : ""}</td>
+        <td>${r.case_id ? `<a class="mini-link" href="/case/${esc(r.case_id)}">See it</a>` : ""}</td>
       </tr>`).join("")}</tbody>
     </table></div>
   </section>
 
   ${proofs.length ? `<section class="sec">
-    <div class="sec-head"><h2>Proofs on file</h2></div>
+    <div class="sec-head"><h2>What you sent</h2></div>
     <div class="table">${proofs.map((x) => `<div class="row"><span class="id">${x.kind === "photo" ? "IMG" : "TXT"}</span><span class="t">${esc(prettyDay(x.day))}</span><span class="s">${esc(x.text)}</span></div>`).join("")}</div>
   </section>` : ""}
 
   ${opts.excuses.length ? `<section class="sec">
-    <div class="sec-head"><h2>Excuses on record</h2></div>
-    <div class="table">${opts.excuses.map((x) => `<div class="row"><span class="pill ${x.ruling === "accepted" ? "paid" : x.ruling === "rejected" ? "default" : "soft"} small"><i></i>${esc(x.ruling ? (x.ruling === "accepted" ? "Accepted" : "Rejected") : "Hearing")}</span><span class="t">${esc(prettyDay(x.day))}</span><span class="s">"${esc(x.text)}"${x.case_id ? ` · <a class="mini-link" href="/case/${esc(x.case_id)}">Hearing</a>` : ""}</span></div>`).join("")}</div>
+    <div class="sec-head"><h2>Your excuses</h2></div>
+    <div class="table">${opts.excuses.map((x) => `<div class="row"><span class="pill ${x.ruling === "accepted" ? "paid" : x.ruling === "rejected" ? "default" : "soft"} small"><i></i>${esc(x.ruling ? (x.ruling === "accepted" ? "Allowed" : "Nice try") : "Hearing")}</span><span class="t">${esc(prettyDay(x.day))}</span><span class="s">"${esc(x.text)}"${x.case_id ? ` · <a class="mini-link" href="/case/${esc(x.case_id)}">Hearing</a>` : ""}</span></div>`).join("")}</div>
   </section>` : ""}`, { name: displayName(user) });
 }

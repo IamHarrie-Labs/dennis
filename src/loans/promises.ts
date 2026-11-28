@@ -58,7 +58,7 @@ export async function createPromise(user: User, p: NewPromise): Promise<Promise_
     db.prepare("UPDATE promises SET vault = 'unavailable' WHERE id = ?").run(id);
   }
   const promise = getPromise(id)!;
-  await send(user.phone, `Hear ye! Your loan is signed: "${promise.title}". You owe ${p.amount} ${unitWord(promise, p.amount)} a day for ${p.days} days. Court sits nightly at ${hourLabel(p.deadlineHour)}. Miss a day and interest is 20%.`, { userId: user.id });
+  await send(user.phone, `Deal. "${promise.title}": you owe me ${p.amount} ${unitWord(promise, p.amount)} a day for ${p.days} days. I check every night at ${hourLabel(p.deadlineHour)}. Miss a day and it costs you 20% extra.`, { userId: user.id });
   return promise;
 }
 
@@ -91,7 +91,7 @@ export function holdCourt(promiseId: string, opts: { early?: boolean } = {}): st
   const emit = (e: CourtEvent) => recordEvent(caseId, e);
   (async () => {
     try {
-      emit({ type: "status", text: `Court is in session for ${prettyDay(row.day)}.` });
+      emit({ type: "status", text: `Checking on ${prettyDay(row.day)}.` });
       const dossier = await buildDossier(p, user, row);
       await runTrial(dossier, emit);
       const verdict = getCase(caseId)?.verdict;
@@ -105,7 +105,7 @@ export function holdCourt(promiseId: string, opts: { early?: boolean } = {}): st
       emit({ type: "adjourned" });
       await notify(p, user, caseId, proclamation, lines, audio);
     } catch (e) {
-      emit({ type: "error", text: `The trial collapsed: ${(e instanceof Error ? e.message : String(e)).slice(0, 300)}` });
+      emit({ type: "error", text: `Something went wrong: ${(e instanceof Error ? e.message : String(e)).slice(0, 300)}` });
       emit({ type: "adjourned" });
       db.prepare("UPDATE ledger SET case_id = NULL WHERE promise_id = ? AND day = ? AND verdict IS NULL").run(p.id, row.day);
       console.error(`[court ${caseId}]`, e);
@@ -126,7 +126,7 @@ function historyExhibit(p: Promise_, row: LedgerRow): string {
   const count = (v: string) => rows.filter((r) => r.verdict === v).length;
   const carried = row.owed - p.base_amount;
   return `Day ${rows.length + 1} of ${p.days}. So far: ${count("paid")} paid, ${count("partial")} partial, ${count("default")} in default, ${count("excused")} excused. ` +
-    `Today ${row.owed} ${unitWord(p, row.owed)} were owed${carried > 0 ? `, including ${carried} carried over with interest` : ""}.`;
+    `Today ${row.owed} ${unitWord(p, row.owed)} were owed${carried > 0 ? `, including ${carried} carried over from before, with the extra` : ""}.`;
 }
 
 async function buildDossier(p: Promise_, user: User, row: LedgerRow): Promise<Dossier> {
@@ -137,7 +137,7 @@ async function buildDossier(p: Promise_, user: User, row: LedgerRow): Promise<Do
     // A day held early by the demo clock looks at the last 24 hours instead of a future window.
     const window = simulated ? { since: new Date(Date.now() - 86400000), until: new Date() } : { since: bounds.since, until: new Date(Math.min(bounds.until.getTime(), Date.now())) };
     const d = await gatherEvidence(p.github_login!, repoName, { label: `${row.owed} lines of real work on ${prettyDay(row.day)}`, windowDays: 1, minActiveDays: 1, minQualifyingLines: row.owed }, window);
-    d.exhibits.push({ id: `E${d.exhibits.length + 1}`, title: "The ledger so far", summary: historyExhibit(p, row) + (simulated ? " This day was held early by the demo clock, so the court looked at the last 24 hours." : "") });
+    d.exhibits.push({ id: `E${d.exhibits.length + 1}`, title: "How it's gone so far", summary: historyExhibit(p, row) + (simulated ? " This day was checked early by the demo clock, so Dennis looked at the last 24 hours." : "") });
     return d;
   }
   const proofs = proofsFor(p.id, row.day);
@@ -146,8 +146,8 @@ async function buildDossier(p: Promise_, user: User, row: LedgerRow): Promise<Do
     { id: "E2", title: "The proofs received", summary: proofs.length
         ? proofs.map((x, i) => `(${i + 1}) ${x.kind === "photo" ? "Photo" : "Note"} at ${new Date(x.created_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: p.tz })}: ${x.text}`).join(" ")
         : `No proof was sent for ${prettyDay(row.day)}.` },
-    { id: "E3", title: "The count", summary: `${proofs.length} of ${row.owed} required proof${row.owed === 1 ? "" : "s"} received.` },
-    { id: "E4", title: "The ledger so far", summary: historyExhibit(p, row) },
+    { id: "E3", title: "The count", summary: `${proofs.length} of ${row.owed} proof${row.owed === 1 ? "" : "s"} came in.` },
+    { id: "E4", title: "How it's gone so far", summary: historyExhibit(p, row) },
   ];
   return {
     kind: "proof",
@@ -174,19 +174,19 @@ async function sentence(p: Promise_, row: LedgerRow, verdict: DayVerdict, eviden
     try {
       const v = await keepDay(p.id, p.kind === "github" ? p.repo : null, prettyDay(row.day), judged + 1);
       checkpoint = v.checkpoint; out.push(v.note);
-    } catch (e) { out.push(`The vault could not take a checkpoint (${errText(e)}).`); }
+    } catch (e) { out.push(`I couldn't save this day in your vault (${errText(e)}).`); }
   } else if (verdict === "default") {
     const lastPaid = db.prepare("SELECT checkpoint FROM ledger WHERE promise_id = ? AND verdict = 'paid' AND checkpoint IS NOT NULL ORDER BY day DESC LIMIT 1").get(p.id) as { checkpoint: string } | undefined;
     const to = lastPaid?.checkpoint ?? p.vault_base ?? "v0";
     try {
       const v = await repossess(p.id, to, prettyDay(row.day));
       restored = v.checkpoint; out.push(v.note);
-    } catch (e) { out.push(`The vault could not be restored (${errText(e)}).`); }
+    } catch (e) { out.push(`I couldn't roll your vault back (${errText(e)}).`); }
     if (p.hired_pen && p.kind === "github" && p.repo) {
       try {
         pen = await hirePen(p.repo, row.day, p.title, row.owed, []);
-        out.push(`The hired pen opened a draft pull request: ${pen}`);
-      } catch (e) { out.push(`The hired pen could not open a pull request (${errText(e)}).`); }
+        out.push(`I had someone do the work for you. It's waiting as a draft pull request: ${pen}`);
+      } catch (e) { out.push(`I tried to get it done for you, but the pull request didn't open (${errText(e)}).`); }
     }
   }
   if (verdict === "partial") out.push(`${paid} of ${row.owed} ${unitWord(p, row.owed)} credited.`);
@@ -197,12 +197,12 @@ async function sentence(p: Promise_, row: LedgerRow, verdict: DayVerdict, eviden
   if (judged + 1 >= p.days) {
     const owing = row.owed - paid;
     db.prepare("UPDATE promises SET status = ? WHERE id = ?").run(owing <= 0 ? "paid_off" : "closed", p.id);
-    out.push(owing <= 0 ? "The loan is paid in full. The collateral is yours." : `The loan term is over with ${owing} ${unitWord(p, owing)} unpaid.`);
+    out.push(owing <= 0 ? "We're square. Your work is all yours." : `Time's up, and you still owe me ${owing} ${unitWord(p, owing)}.`);
   } else {
     db.prepare("INSERT OR IGNORE INTO ledger (promise_id, day, owed) VALUES (?, ?, ?)").run(p.id, addDays(row.day, 1), next);
     out.push(interest > 0
-      ? `Interest of ${interest} added. Tomorrow you owe ${next} ${unitWord(p, next)}.`
-      : `Tomorrow you owe ${next} ${unitWord(p, next)}.`);
+      ? `That's ${interest} extra for missing it. Tomorrow you owe me ${next} ${unitWord(p, next)}.`
+      : `Tomorrow you owe me ${next} ${unitWord(p, next)}.`);
   }
   return out;
 }
@@ -217,10 +217,10 @@ export function caseLink(caseId: string): string {
 async function notify(p: Promise_, user: User, caseId: string, pr: Proclamation | null, lines: string[], audio: string | null) {
   const link = caseLink(caseId);
   if (pr) {
-    await send(user.phone, [`${pr.headline}`, pr.proclamation, pr.roast[0] ? `Roast: ${pr.roast[0]}` : "", pr.advice[0] ? `Advice: ${pr.advice[0]}` : "", ...lines, link].filter(Boolean).join("\n\n"), { userId: user.id, audioFile: audio });
+    await send(user.phone, [`${pr.headline}`, pr.proclamation, pr.roast[0] ?? "", pr.advice[0] ?? "", ...lines, link].filter(Boolean).join("\n\n"), { userId: user.id, audioFile: audio });
   }
   for (const f of activeFriendsOf(user.id)) {
-    await send(f.phone!, `Hear ye! ${displayName(user)}'s promise "${p.title}": ${pr?.headline ?? "a ruling"}. ${pr?.roast[0] ?? ""}\n\n${link}\n\nReply STOP to leave this town.`, { userId: user.id });
+    await send(f.phone!, `${displayName(user)}'s promise to Uncle Dennis, "${p.title}": ${pr?.headline ?? "checked"}. ${pr?.roast[0] ?? ""}\n\n${link}\n\nReply STOP if you don't want these.`, { userId: user.id });
   }
 }
 

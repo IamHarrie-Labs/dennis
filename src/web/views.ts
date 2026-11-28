@@ -6,7 +6,7 @@ import type { CaseRow } from "../lib/db.js";
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export const VERDICT_LABEL: Record<string, string> = { paid: "Paid", partial: "Partial", default: "Default" };
+export const VERDICT_LABEL: Record<string, string> = { paid: "Kept it", partial: "Half credit", default: "Owes Dennis" };
 export const VERDICT_TINT: Record<string, string> = { paid: "mint", partial: "sand", default: "blush" };
 
 /* ---------------------------------------------------------------------------------------------
@@ -367,7 +367,7 @@ export const avatar = (url: string | undefined, alt = "") =>
 export function layout(title: string, notch: string, body: string, user?: { name: string } | null): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)}</title>
-<meta name="description" content="Dennis is the town crier of the Debtors' Court. Make a promise; three AI judges check every night whether you kept it, and Dennis tells your friends.">
+<meta name="description" content="Make Uncle Dennis a promise. Every night the family argues over whether you kept it, and Dennis tells you how you did.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;600;700;800&display=swap">
 <style>${CSS}</style></head><body>
@@ -376,17 +376,17 @@ export function layout(title: string, notch: string, body: string, user?: { name
   <header class="top">
     <a class="brand" href="/" aria-label="Dennis, home"><span class="logo" aria-hidden="true">dennis<i>.</i></span></a>
     <nav aria-label="Main">${user
-      ? `<a href="/town">Your town</a><form method="post" action="/signout" class="inline"><button class="linkbtn" type="submit">Sign out</button></form>`
+      ? `<a href="/town">Your page</a><form method="post" action="/signout" class="inline"><button class="linkbtn" type="submit">Sign out</button></form>`
       : `<a href="/#how">How it works</a><a class="navpill" href="/signin">Sign in</a>`}</nav>
   </header>
   ${body}
 </div>
-<footer class="fine">Dennis runs on Fly.io Sprites. Every ruling is checked by code against the evidence before it is announced.</footer>
+<footer class="fine">Uncle Dennis runs on Fly.io Sprites. Every call gets checked against the receipts before he tells you.</footer>
 </body></html>`;
 }
 
 export function modeChip(): string {
-  if (config.mode === "standin") return `<div class="mode">Demo mode: judges read from a script built on real GitHub evidence</div>`;
+  if (config.mode === "standin") return `<div class="mode">Demo mode: the family is reading from a script, built on real GitHub data</div>`;
   return "";
 }
 
@@ -399,33 +399,33 @@ export function ago(iso: string): string {
 }
 
 export function landing(error?: string, user?: { name: string } | null): string {
-  const notch = `<a class="seg on" href="/#summon">Open court</a><a class="seg" href="${user ? "/town" : "/signin"}">${user ? "Your town" : "Your town"}</a>`;
+  const notch = `<a class="seg on" href="/#summon">Anyone's GitHub</a><a class="seg" href="${user ? "/town" : "/signin"}">Your page</a>`;
   const examples = ["torvalds", "sindresorhus", "gaearon"];
   const line = config.dennisLine;
   return layout("Dennis", notch, `
   <section class="hero" id="summon">
     <h1>Did they do the work?</h1>
-    <p>Name any GitHub user. Three AI judges argue over their last seven days, the Chief Justice rules, and Dennis announces the verdict.</p>
+    <p>Type anyone's GitHub username. Uncle Dennis's family looks at their last seven days and argues about it, then Dennis tells them how they did.</p>
     <form class="summon" method="post" action="/trial">
       <label for="who" class="sr">GitHub username, or username/repo</label>
       <input id="who" name="who" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="140">
-      <button class="btn" type="submit"><span class="ico">${ICON_GAVEL}</span>Put on trial</button>
+      <button class="btn" type="submit">Ask Dennis</button>
     </form>
     ${error ? `<p class="flash" role="alert">${esc(error)}</p>` : ""}
     <div class="try"><span>Try</span>${examples.map((e) => `<form method="post" action="/trial" class="inline"><input type="hidden" name="who" value="${esc(e)}"><button class="chip" type="submit">${esc(e)}</button></form>`).join("")}</div>
-    <p class="fineprint">Open-court trials are unlisted. Only people with the link can see them.</p>
+    <p class="fineprint">These pages aren't listed anywhere. Only people with the link can see them.</p>
     ${modeChip()}
   </section>
 
   <section class="sec split" id="town">
     <div class="split-copy">
-      <div class="kicker">Your own town</div>
-      <h2 class="h-lg">Make a promise. Dennis holds you to it.</h2>
+      <div class="kicker">Your own promises</div>
+      <h2 class="h-lg">Promise Uncle Dennis something. He'll hold you to it.</h2>
       <ul class="ticks">
-        <li><b>Promise anything that leaves evidence.</b> Code you push to GitHub, or a photo or note you text to Dennis: the gym, pages read, a chapter written.</li>
-        <li><b>Your work is the collateral.</b> A copy sits in a vault on its own Fly.io Sprite. Pay up and the day is checkpointed. Miss it and the day is repossessed.</li>
-        <li><b>Miss a day, owe more.</b> Unpaid work carries over with 20% interest, capped so it never becomes hopeless.</li>
-        <li><b>Only people you invite hear about it.</b> Your town is private. Friends join by texting Dennis a code, and can leave any time.</li>
+        <li><b>Promise anything you can prove.</b> Code you push to GitHub, or a photo or note you text him: the gym, pages read, a chapter written.</li>
+        <li><b>Your work is the collateral.</b> A copy goes in a vault on its own Fly.io Sprite. Keep your word and he saves the day. Miss it and he takes the day back.</li>
+        <li><b>Miss a day, owe him more.</b> Whatever you skip carries over with 20% on top, capped so it never gets hopeless.</li>
+        <li><b>Only the people you pick hear about it.</b> Your page is private. Friends join by texting Dennis a code, and can stop any time.</li>
       </ul>
     </div>
     <div class="tcard sand signup">
@@ -433,10 +433,10 @@ export function landing(error?: string, user?: { name: string } | null): string 
         <div class="eyebrow">Start by text</div>
         <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
         ${line ? `<div class="line"><span id="line">${esc(line)}</span><button class="mini" type="button" data-copy="${esc(line)}">Copy</button></div>` : `<p class="muted">Dennis's iMessage number appears here once the line is connected.</p>`}
-        <p class="muted">He replies with a link to your town. No password, and your number is never shown to anyone.</p>
+        <p class="muted">He texts you back a link to your page. No password, and your number never shows up anywhere.</p>
         <div class="btn-row">
-          <a class="btn dark" href="${user ? "/town" : "/signin"}">${user ? "Open your town" : "Sign in"}</a>
-          ${!user && config.demoControls ? `<form method="post" action="/demo" class="inline"><button class="btn ghost" type="submit">Try a demo town</button></form>` : ""}
+          <a class="btn dark" href="${user ? "/town" : "/signin"}">${user ? "Open your page" : "Sign in"}</a>
+          ${!user && config.demoControls ? `<form method="post" action="/demo" class="inline"><button class="btn ghost" type="submit">Try it without a phone</button></form>` : ""}
         </div>
       </div>
       <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
@@ -444,12 +444,12 @@ export function landing(error?: string, user?: { name: string } | null): string 
   </section>
 
   <section class="sec" id="how">
-    <div class="sec-head"><h2>How Dennis works</h2><span class="sub">Every night, for every promise</span></div>
+    <div class="sec-head"><h2>How it works</h2><span class="sub">Every night, for every promise</span></div>
     <div class="steps">
-      <div class="step"><span class="n">1</span><h3>The bailiff gathers evidence</h3><p>Commits from GitHub, or the photos and notes you texted in. Photos are described by the clerk. Lockfiles, merges and whitespace don't count.</p></div>
-      <div class="step"><span class="n">2</span><h3>Three judges argue</h3><p>Hale is strict, Mercy is kind, Ledger trusts only numbers. Each runs on a different AI model and answers the others.</p></div>
-      <div class="step"><span class="n">3</span><h3>Code carries out the sentence</h3><p>The ruling is checked against the evidence. Then the vault is checkpointed or restored, and interest is added.</p></div>
-      <div class="step"><span class="n">4</span><h3>Dennis tells your town</h3><p>A proclamation, a roast and real advice, by iMessage to you and the friends who opted in. Text back an excuse and the bench will hear it.</p></div>
+      <div class="step"><span class="n">1</span><h3>Dennis pulls the receipts</h3><p>Your commits from GitHub, or the photos and notes you sent him. Lockfiles, merges and whitespace changes don't count.</p></div>
+      <div class="step"><span class="n">2</span><h3>The family argues</h3><p>Aunt Hale is strict, Grandma Mercy is soft, and Cousin Ledger only trusts numbers. Everyone has their say and answers the others.</p></div>
+      <div class="step"><span class="n">3</span><h3>Dennis makes the call</h3><p>He checks it against the receipts first. Then your vault gets saved or rolled back, and anything you missed costs 20% extra.</p></div>
+      <div class="step"><span class="n">4</span><h3>Dennis texts you</h3><p>What he thinks, a bit of teasing and advice you can use, by iMessage to you and the friends you picked. Text him an excuse and the family will hear you out.</p></div>
     </div>
   </section>
   <script>${COPY_JS}</script>`, user);

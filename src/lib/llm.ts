@@ -6,6 +6,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { config, type Provider } from "../config.js";
 import { available, connectorJson, endpoint } from "./connectors.js";
+import { humanizeDeep } from "./humanize.js";
 
 export interface AskOptions<S extends z.ZodType> {
   provider: Provider;
@@ -37,7 +38,8 @@ export async function ask<S extends z.ZodType>(o: AskOptions<S>): Promise<AskRes
   // Try twice; if the model still fails, the court reads from the script and the page labels it "demo".
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      return { value: await once(), provider: o.provider, model: o.model, standin: false };
+      // Every answer is cleaned of machine-writing tells before anyone sees it (lib/humanize.ts).
+      return { value: humanizeDeep(await once()), provider: o.provider, model: o.model, standin: false };
     } catch (err) {
       console.warn(`[llm] ${o.provider}/${o.model} attempt ${attempt} failed: ${String((err as Error).message ?? err).slice(0, 200)}`);
       if (attempt === 1) await new Promise((r) => setTimeout(r, 2500));

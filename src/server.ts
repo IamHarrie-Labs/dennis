@@ -29,22 +29,22 @@ const COOKIE = "dennis_session";
 const DATA = join(config.dbPath, "..");
 
 const FLASH: Record<string, string> = {
-  signed: "Loan signed. The court sits tonight.",
-  proof: "Proof filed with the court.",
-  invited: "Invitation ready. Send your friend the code.",
-  removed: "Removed from your town.",
+  signed: "Deal. Dennis checks tonight.",
+  proof: "Got it. Dennis has your proof.",
+  invited: "Done. Send your friend the code.",
+  removed: "Removed.",
   saved: "Saved.",
-  demo: "Welcome to your demo town. It's private to this browser. Dennis's texts appear under \"What Dennis sent\" instead of going to a phone.",
+  demo: "You're in. This page is private to this browser, and Dennis's texts show up under \"What Dennis sent\" instead of on a phone.",
 };
 const ERRORS: Record<string, string> = {
   title: "Give your promise a short name.",
-  repo: "That repository wasn't found on GitHub. Use username/repo for a public repository.",
+  repo: "Dennis couldn't find that repo on GitHub. Use username/repo for a public one.",
   amount: "Choose a daily amount between 1 and 5000 lines, or 1 and 10 proofs.",
-  nothing: "Nothing to hold court on yet.",
-  busy: "The court is already in session for this promise.",
+  nothing: "Nothing for Dennis to check yet.",
+  busy: "Dennis is already checking this one.",
   empty: "Add a note or a photo.",
   photo: "Photos must be images under 10 MB.",
-  plea: "There's no recent bad day to plead.",
+  plea: "You haven't missed a day lately. Save the excuse.",
   name: "Enter a name.",
 };
 
@@ -78,7 +78,7 @@ app.post("/signin", async (c) => {
     return c.html(signinPage({ devLink: `${config.publicUrl}/auth/${createLoginLink(user.id)}` }));
   }
   const user = userByPhone(phone);
-  if (user) await send(user.phone, `Your link to your town (works once, for 20 minutes):\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
+  if (user) await send(user.phone, `Here's your link. It works once, for 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
   return c.html(signinPage({ sent: true }));
 });
 

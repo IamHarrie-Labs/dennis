@@ -2,9 +2,9 @@
 
 import { config } from "../config.js";
 import { ask } from "../lib/llm.js";
-import { proclaim } from "./crier.js";
+import { DENNIS, proclaim } from "./crier.js";
 import { checkCites, clampVerdict } from "./guardrails.js";
-import { COURT_RULES, JUDGES, evidentiaryPosition, exhibitsText, judgeById, shift, type Judge } from "./judges.js";
+import { COURT_RULES, JUDGES, SAY, evidentiaryPosition, exhibitsText, judgeById, shift, type Judge } from "./judges.js";
 import {
   OpeningSchema, RebuttalSchema, RulingSchema, VoteSchema,
   type CourtEvent, type Dossier, type Opening, type Position, type Rebuttal, type Vote,
@@ -21,13 +21,13 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
   const present: Judge[] = [];
 
   // Round 1: opening opinions, all judges at once.
-  emit({ type: "status", text: "The judges are reading the exhibits." });
+  emit({ type: "status", text: "The family is looking at the receipts." });
   const openings = new Map<string, Opening>();
   await Promise.all(JUDGES.map(async (j) => {
     try {
       const r = await ask({
         provider: j.provider, model: j.model(), system: system(j), schema: OpeningSchema,
-        prompt: `${evidence}\n\nGive your opening opinion: did ${dossier.defendant.login} pay?`,
+        prompt: `${evidence}\n\nYour first take: did ${dossier.defendant.login} keep the promise?`,
         standin: () => standinOpening(j, dossier, fair),
       });
       const { kept, struck } = checkCites(r.value.cites, dossier);
@@ -36,20 +36,20 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
       present.push(j);
       emit({ type: "opening", judge: j.id, opening, struck, model: r.model, standin: r.standin });
     } catch (e) {
-      emit({ type: "error", text: `${j.name} is absent from the bench (${shortError(e)}).` });
+      emit({ type: "error", text: `${j.name} didn't make it to the table (${shortError(e)}).` });
     }
   }));
-  if (present.length === 0) throw new Error("No judges could attend. Check the model connectors.");
+  if (present.length === 0) throw new Error("Nobody made it to the table. Check the model connectors.");
 
   // Round 2: rebuttals. Each judge sees every opening and answers one colleague.
   if (present.length > 1) {
-    emit({ type: "status", text: "The judges are arguing." });
+    emit({ type: "status", text: "The family is arguing about it." });
     const openingsText = present.map((j) => `${j.name} (${j.id}) argued "${openings.get(j.id)!.position}": ${openings.get(j.id)!.argument}`).join("\n\n");
     await Promise.all(present.map(async (j) => {
       try {
         const r = await ask({
           provider: j.provider, model: j.model(), system: system(j), schema: RebuttalSchema,
-          prompt: `${evidence}\n\nOpening opinions:\n\n${openingsText}\n\nAnswer the colleague you most disagree with. You may change your position.`,
+          prompt: `${evidence}\n\nWhat everyone said first:\n\n${openingsText}\n\nAnswer the one you disagree with most. You can change your mind.`,
           standin: () => standinRebuttal(j, present, openings, dossier),
         });
         const { kept, struck } = checkCites(r.value.cites, dossier);
@@ -61,28 +61,28 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
         openings.set(j.id, { ...openings.get(j.id)!, position: rebuttal.position });
         emit({ type: "rebuttal", judge: j.id, rebuttal, struck, model: r.model, standin: r.standin });
       } catch (e) {
-        emit({ type: "error", text: `${j.name} declined to rebut (${shortError(e)}).` });
+        emit({ type: "error", text: `${j.name} kept quiet this round (${shortError(e)}).` });
       }
     }));
   }
 
   // Round 3: final votes.
-  emit({ type: "status", text: "The judges are voting." });
+  emit({ type: "status", text: "Everyone's having their final say." });
   const votes: Array<{ judge: string; vote: Vote }> = [];
   const debate = present.map((j) => `${j.name} (${j.id}) now holds "${openings.get(j.id)!.position}".`).join("\n");
   await Promise.all(present.map(async (j) => {
     try {
       const r = await ask({
         provider: j.provider, model: j.model(), system: system(j), schema: VoteSchema,
-        prompt: `${evidence}\n\nWhere the bench stands:\n${debate}\n\nCast your final vote.`,
+        prompt: `${evidence}\n\nWhere everyone stands:\n${debate}\n\nGive your final say.`,
         standin: () => ({ position: openings.get(j.id)!.position, reason: standinReason(j, openings.get(j.id)!.position) }),
       });
       votes.push({ judge: j.id, vote: r.value });
       emit({ type: "vote", judge: j.id, vote: r.value, model: r.model, standin: r.standin });
     } catch (e) {
       const position = openings.get(j.id)!.position;
-      votes.push({ judge: j.id, vote: { position, reason: "Vote recorded from the judge's last stated position." } });
-      emit({ type: "error", text: `${j.name}'s vote was taken from their last position (${shortError(e)}).` });
+      votes.push({ judge: j.id, vote: { position, reason: "Going with what they said earlier." } });
+      emit({ type: "error", text: `${j.name}'s final say was taken from what they said earlier (${shortError(e)}).` });
     }
   }));
 
@@ -90,7 +90,7 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
   for (const v of votes) tally[v.vote.position]++;
 
   // The Chief Justice reads the whole debate and rules. Code then checks the ruling against the evidence.
-  emit({ type: "status", text: "The Chief Justice is writing the ruling." });
+  emit({ type: "status", text: "Uncle Dennis is making the call." });
   const transcript = present.map((j) => {
     const o = openings.get(j.id)!;
     const v = votes.find((x) => x.judge === j.id)?.vote;
@@ -99,17 +99,16 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
   const r = await ask({
     provider: config.models.chiefProvider, model: config.models.chief, schema: RulingSchema,
     system:
-      "You are the Chief Justice of the Debtors' Court. You do not argue; you read the debate and the exhibits and issue the binding ruling. " +
-      "Follow the majority unless the exhibits clearly contradict it, and say so if you do.\n\n" + COURT_RULES,
-    prompt: `${evidence}\n\nThe debate:\n\n${transcript}\n\nVote tally: ${JSON.stringify(tally)}.\n\nIssue the ruling.`,
+      `${DENNIS}\n\nThe family has argued about it and now you make the call. Go with the majority unless the receipts clearly say otherwise, and if you overrule them, say so and say why.\n\n` + COURT_RULES,
+    prompt: `${evidence}\n\nWhat the family said:\n\n${transcript}\n\nThe count: ${JSON.stringify(tally)}.\n\nMake your call.`,
     standin: () => standinRuling(dossier, votes, tally),
   });
   const { verdict, overridden } = clampVerdict(r.value.verdict, dossier);
   const ruling = { ...r.value, verdict, cites: checkCites(r.value.cites, dossier).kept };
   emit({ type: "ruling", ruling, tally, overridden, model: r.model, standin: r.standin });
 
-  // Dennis, the town crier, announces it.
-  emit({ type: "status", text: "Dennis is climbing onto the box." });
+  // Uncle Dennis tells them how it went.
+  emit({ type: "status", text: "Uncle Dennis is typing..." });
   const p = await proclaim(dossier, ruling, votes);
   emit({ type: "proclamation", proclamation: p.value, model: p.model, standin: p.standin });
 }
@@ -125,13 +124,13 @@ function standinOpening(j: Judge, d: Dossier, fair: Position): Opening {
   const position = shift(fair, j.lean);
   const facts = d.kind === "proof"
     ? `${d.proof?.count ?? 0} of ${d.proof?.required ?? 1} required proofs`
-    : `${m.commits} commits on ${m.activeDays} days, ${m.qualifyingLines} qualifying lines`;
+    : `${m.commits} commits on ${m.activeDays} days, ${m.qualifyingLines} real lines`;
   const argument = {
     hale: fair === "paid"
-      ? `The exhibits show ${facts}. Annoyingly, that meets the terms. I will look for padding before I let anyone off this easily.`
-      : `The exhibits show ${facts}. Terms are terms, and this court does not grade on a curve.`,
-    mercy: `I read ${facts}. That is a person who sat down and tried. The court should weigh effort, not only arithmetic.`,
-    ledger: `The record: ${facts}. ${d.kind === "proof" ? "" : `The terms were ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines. `}The numbers decide this, and only the numbers.`,
+      ? `I see ${facts}. Fine, that meets the deal. I'm still checking for padding before anyone gets a pat on the back.`
+      : `I see ${facts}. A deal is a deal, and I don't grade on a curve.`,
+    mercy: `I see ${facts}. That's somebody who sat down and tried. Effort counts in this house, not just arithmetic.`,
+    ledger: `Numbers: ${facts}. ${d.kind === "proof" ? "" : `The deal was ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines. `}That's all I need to know.`,
   }[j.id];
   return { position, argument, cites: ["E2", "E3"].filter((c) => d.exhibits.some((e) => e.id === c)) };
 }
@@ -139,15 +138,16 @@ function standinOpening(j: Judge, d: Dossier, fair: Position): Opening {
 function standinRebuttal(j: Judge, present: Judge[], openings: Map<string, Opening>, d: Dossier): Rebuttal {
   const target = present.find((p) => p.id !== j.id && openings.get(p.id)!.position !== openings.get(j.id)!.position) ?? present.find((p) => p.id !== j.id)!;
   const text = {
-    hale: `${target.name} mistakes sympathy for evidence. Exhibit E4 is the whole story.`,
-    mercy: `${target.name} counts lines like a miser counts coins. Exhibit E3 shows a person who kept coming back.`,
-    ledger: `${target.name} is arguing from mood. I will stay with the figures in E3 and E4.`,
+    hale: `${target.name}, feeling sorry for them isn't proof. Look at E4.`,
+    mercy: `${target.name}, you count lines like you're counting change. E3 shows they kept coming back.`,
+    ledger: `${target.name}, that's a feeling, not a number. I'm sticking with E3 and E4.`,
   }[j.id];
   return { addressing: target.id, rebuttal: text, position: openings.get(j.id)!.position, cites: ["E3", "E4"].filter((c) => d.exhibits.some((e) => e.id === c)) };
 }
 
 function standinReason(j: Judge, p: Position): string {
-  return { hale: `I vote ${p}, and I sleep well.`, mercy: `I vote ${p}, with hope for next week.`, ledger: `${p}: the arithmetic permits nothing else.` }[j.id];
+  const said = SAY[p][0].toUpperCase() + SAY[p].slice(1);
+  return { hale: `${said}. And I'll sleep fine tonight.`, mercy: `${said}, and I'm hoping for better next week.`, ledger: `${said}. The maths doesn't leave room for anything else.` }[j.id];
 }
 
 function standinRuling(d: Dossier, votes: Array<{ judge: string; vote: Vote }>, tally: Record<Position, number>) {
@@ -159,9 +159,9 @@ function standinRuling(d: Dossier, votes: Array<{ judge: string; vote: Vote }>, 
   return {
     verdict,
     majorityReasoning: d.kind === "proof"
-      ? `On the evidence of E2 and E3, ${d.proof?.count ?? 0} of ${d.proof?.required ?? 1} required proofs, the court finds the debt ${verdict}.`
-      : `On the evidence of E3 and E4, ${d.metrics.commits} commits across ${d.metrics.activeDays} days and ${d.metrics.qualifyingLines} qualifying lines, against the terms in E2, the court finds the debt ${verdict}.`,
+      ? `E2 and E3 say ${d.proof?.count ?? 0} of ${d.proof?.required ?? 1} proofs came in. I'm calling it ${SAY[verdict]}.`
+      : `E3 and E4 say ${d.metrics.commits} commits over ${d.metrics.activeDays} days and ${d.metrics.qualifyingLines} real lines, against the deal in E2. I'm calling it ${SAY[verdict]}.`,
     cites: ["E2", "E3", "E4"],
-    dissent: dissenters.length ? dissenters.map((v) => `${judgeById(v.judge)?.name ?? v.judge} would have found "${v.vote.position}"`).join("; ") + "." : null,
+    dissent: dissenters.length ? dissenters.map((v) => `${judgeById(v.judge)?.name ?? v.judge} said ${SAY[v.vote.position]}`).join("; ") + "." : null,
   };
 }

@@ -5,33 +5,33 @@ import { ICON_LINK, esc, layout } from "./views.js";
 export function casePage(c: CaseRow, opts: { user?: { name: string } | null; owner: boolean; shareToken: string | null }): string {
   const judges = JUDGES.map((j) => ({ id: j.id, name: j.name, title: j.title, tint: { hale: "blush", mercy: "mint", ledger: "lav" }[j.id] }));
   const done = c.status !== "in_session";
-  const notch = `<span class="seg on ${done ? "" : "live"}" id="state"><span class="live-dot"></span>${done ? "Adjourned" : "In session"}</span>`;
-  const kindLabel = c.kind === "hearing" ? "Excuse hearing" : c.kind === "promise" ? "Nightly trial" : "Open court";
-  const back = opts.owner && c.promise_id ? `<a class="backlink" href="/promise/${esc(c.promise_id)}">← Back to the ledger</a>` : "";
-  return layout(`${c.login} on trial · Dennis`, notch, `
+  const notch = `<span class="seg on ${done ? "" : "live"}" id="state"><span class="live-dot"></span>${done ? "Done" : "Talking it over"}</span>`;
+  const kindLabel = c.kind === "hearing" ? "An excuse" : c.kind === "promise" ? "Tonight's check" : "Anyone's GitHub";
+  const back = opts.owner && c.promise_id ? `<a class="backlink" href="/promise/${esc(c.promise_id)}">← Back to the promise</a>` : "";
+  return layout(`How did ${c.login} do? · Dennis`, notch, `
   <div class="case">
     <div class="case-main">
       <div class="stack-sm">
         ${back}
-        <div class="statusbar" id="status" role="status" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span>Court is in session.</div>
+        <div class="statusbar" id="status" role="status" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span>The family is sitting down.</div>
         <div id="errors"></div>
-        <div class="skeleton" id="skeleton"><span class="dots"><i></i><i></i><i></i></span>The bailiff is collecting evidence.</div>
+        <div class="skeleton" id="skeleton"><span class="dots"><i></i><i></i><i></i></span>Pulling up the receipts.</div>
       </div>
       <section id="proclamation-section" hidden aria-live="polite"><div id="proclamation"></div></section>
-      <section id="ruling-section" hidden><div class="sec-head"><h2>The ruling</h2></div><div id="ruling"></div></section>
-      <section id="bench-section" hidden><div class="sec-head"><h2>The bench</h2><span class="sub" id="bench-sub">Opening, rebuttal, final vote</span></div><div class="bench" id="bench"></div></section>
-      <section id="exhibits-section" hidden><div class="sec-head"><h2>The evidence</h2><span class="sub" id="window"></span></div><div class="table" id="exhibits"></div></section>
+      <section id="ruling-section" hidden><div class="sec-head"><h2>Uncle Dennis's call</h2></div><div id="ruling"></div></section>
+      <section id="bench-section" hidden><div class="sec-head"><h2>The family</h2><span class="sub" id="bench-sub">First take, comeback, final say</span></div><div class="bench" id="bench"></div></section>
+      <section id="exhibits-section" hidden><div class="sec-head"><h2>The receipts</h2><span class="sub" id="window"></span></div><div class="table" id="exhibits"></div></section>
     </div>
-    <aside class="case-side" aria-label="Defendant">
+    <aside class="case-side" aria-label="Who">
       <div class="tcard lav dcard" id="dcard">
         <div class="tcard-body">
           <div class="who" id="dwho"><span class="mono" aria-hidden="true">${esc((c.login[0] ?? "?").toUpperCase())}</span><div><b>${esc(c.login)}</b><span>${esc(c.repo ?? "")}</span></div></div>
           <div class="inset" id="drings" hidden></div>
-          <div class="verdict-slot" id="dverdict"><div class="eyebrow">${esc(kindLabel)}</div><div class="pending">Awaiting ruling</div></div>
+          <div class="verdict-slot" id="dverdict"><div class="eyebrow">${esc(kindLabel)}</div><div class="pending">Waiting on Dennis</div></div>
         </div>
-        <button class="corner dark" type="button" id="copy" aria-label="Copy link to this trial">${ICON_LINK}</button>
+        <button class="corner dark" type="button" id="copy" aria-label="Copy the link to this page">${ICON_LINK}</button>
       </div>
-      <p class="side-note" id="copied" aria-live="polite">${c.kind === "open" ? "Share this trial: the link opens the full replay." : "This trial is private. Copy the link to share it with someone."}</p>
+      <p class="side-note" id="copied" aria-live="polite">${c.kind === "open" ? "Share it: the link replays the whole thing." : "This is private. Copy the link to share it with someone."}</p>
     </aside>
   </div>
   <script>window.CASE=${JSON.stringify({ id: c.id, judges, share: opts.shareToken }).replace(/</g, "\\u003c")};</script>
@@ -43,7 +43,7 @@ const CLIENT_JS = String.raw`
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-  const LABEL = {paid: "Paid", partial: "Partial", default: "Default", accepted: "Accepted", rejected: "Rejected"};
+  const LABEL = {paid: "Kept it", partial: "Half credit", default: "Owes Dennis", accepted: "Allowed", rejected: "Nice try"};
   const CLS = {paid: "paid", partial: "partial", default: "default", accepted: "paid", rejected: "default"};
   const TINT = {paid: "mint", partial: "sand", default: "blush", accepted: "mint", rejected: "blush"};
   const qs = CASE.share ? "?s=" + encodeURIComponent(CASE.share) : "";
@@ -52,7 +52,7 @@ const CLIENT_JS = String.raw`
   const tag = (e) => e.standin ? '<span class="tag">demo</span>' : '';
   const cites = (kept, struck) => {
     const k = (kept || []).map((c) => '<span>' + esc(c) + '</span>').join("");
-    const s = (struck || []).map((c) => '<span class="struck" title="Struck from the record: no such exhibit">' + esc(c) + '</span>').join("");
+    const s = (struck || []).map((c) => '<span class="struck" title="Thrown out: no receipt has that ID">' + esc(c) + '</span>').join("");
     return k || s ? '<div class="cites">' + k + s + '</div>' : '';
   };
   function ring(value, target, label) {
@@ -72,8 +72,8 @@ const CLIENT_JS = String.raw`
       const j = judge(id);
       el = document.createElement("div");
       el.className = "tcard " + j.tint; el.id = "judge-" + id;
-      el.innerHTML = '<div class="tcard-body"><div class="judge-head"><div class="who nopad"><span class="mono" aria-hidden="true">' + esc(j.name.replace("Judge ", "")[0]) + '</span><div><b>' + esc(j.name) + '</b><span>' + esc(j.title) + '</span></div></div>' +
-        '<span class="model" hidden></span></div><div class="inset rounds"><div class="waiting"><span class="dots"><i></i><i></i><i></i></span>Reading the exhibits</div></div></div>' +
+      el.innerHTML = '<div class="tcard-body"><div class="judge-head"><div class="who nopad"><span class="mono" aria-hidden="true">' + esc((j.name.split(" ").pop() || "?")[0]) + '</span><div><b>' + esc(j.name) + '</b><span>' + esc(j.title) + '</span></div></div>' +
+        '<span class="model" hidden></span></div><div class="inset rounds"><div class="waiting"><span class="dots"><i></i><i></i><i></i></span>Looking at the receipts</div></div></div>' +
         '<span class="corner initial" aria-hidden="true" id="jpos-' + esc(id) + '"></span>';
       $("bench").appendChild(el);
     }
@@ -89,7 +89,7 @@ const CLIENT_JS = String.raw`
     box.appendChild(r);
     const corner = $("jpos-" + id);
     corner.textContent = (LABEL[position] || "?")[0];
-    corner.title = "Current position: " + (LABEL[position] || position);
+    corner.title = "Right now: " + (LABEL[position] || position);
   }
   function setState(text, live) {
     const s = $("state");
@@ -99,7 +99,7 @@ const CLIENT_JS = String.raw`
   function setVerdict(v, meta) {
     verdict = v;
     $("dcard").className = "tcard dcard " + (TINT[v] || "lav");
-    $("dverdict").innerHTML = '<div class="eyebrow">Verdict</div><div class="verdict ' + esc(CLS[v]) + '">' + esc(LABEL[v]) + '</div><div class="meta">' + esc(meta) + '</div>';
+    $("dverdict").innerHTML = '<div class="eyebrow">Dennis says</div><div class="verdict ' + esc(CLS[v]) + '">' + esc(LABEL[v]) + '</div><div class="meta">' + esc(meta) + '</div>';
   }
   // Dennis's voice: a recorded voice note when ElevenLabs is connected, otherwise the browser's own speech voice.
   let spoken = "";
@@ -155,53 +155,53 @@ const CLIENT_JS = String.raw`
         const a = d.window.since.slice(0, 10), b = d.window.until.slice(0, 10);
         $("window").textContent = d.kind === "plea" ? "" : (a === b ? a : a + " to " + b);
         $("exhibits").innerHTML = d.exhibits.map((x) => '<div class="row"><span class="id">' + esc(x.id) + '</span><span class="t">' + esc(x.title) + '</span><span class="s">' + esc(x.summary) + '</span></div>').join("");
-        if (d.kind === "plea") $("bench-sub").textContent = "Each judge rules on the excuse";
+        if (d.kind === "plea") $("bench-sub").textContent = "Do they buy the excuse?";
         show("exhibits-section"); show("bench-section");
         CASE.judges.forEach((j) => judgeCard(j.id));
         break;
       }
-      case "opening": addRound(e.judge, "Opening", e.opening.position, '<p>' + esc(e.opening.argument) + '</p>' + cites(e.opening.cites, e.struck), e); break;
-      case "rebuttal": addRound(e.judge, "To " + esc(judge(e.rebuttal.addressing).name.replace("Judge ", "")), e.rebuttal.position, '<p>' + esc(e.rebuttal.rebuttal) + '</p>' + cites(e.rebuttal.cites, e.struck), e); break;
-      case "vote": addRound(e.judge, "Final vote", e.vote.position, '<p>' + esc(e.vote.reason) + '</p>', e); break;
+      case "opening": addRound(e.judge, "First take", e.opening.position, '<p>' + esc(e.opening.argument) + '</p>' + cites(e.opening.cites, e.struck), e); break;
+      case "rebuttal": addRound(e.judge, "To " + esc(judge(e.rebuttal.addressing).name), e.rebuttal.position, '<p>' + esc(e.rebuttal.rebuttal) + '</p>' + cites(e.rebuttal.cites, e.struck), e); break;
+      case "vote": addRound(e.judge, "Final say", e.vote.position, '<p>' + esc(e.vote.reason) + '</p>', e); break;
       case "hearing_vote": addRound(e.judge, "On the excuse", e.vote.ruling, '<p>' + esc(e.vote.reason) + '</p>', e); break;
       case "ruling": {
         const r = e.ruling, t = e.tally;
-        $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Chief Justice ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
+        $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Uncle Dennis ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
           '<div class="big ' + esc(r.verdict) + '">' + esc(LABEL[r.verdict]) + '</div>' +
-          '<div class="tally"><span class="pill soft">Paid ' + t.paid + '</span><span class="pill soft">Partial ' + t.partial + '</span><span class="pill soft">Default ' + t.default + '</span></div>' +
-          '<p>' + esc(r.majorityReasoning) + '</p>' + (r.dissent ? '<p><b>Dissent.</b> ' + esc(r.dissent) + '</p>' : '') +
-          (e.overridden ? '<div class="override"><b>Corrected by the evidence check.</b> ' + esc(e.overridden) + '</div>' : '') + '<div id="sentence"></div></div>';
+          '<div class="tally"><span class="pill soft">Kept it ' + t.paid + '</span><span class="pill soft">Half credit ' + t.partial + '</span><span class="pill soft">Owes Dennis ' + t.default + '</span></div>' +
+          '<p>' + esc(r.majorityReasoning) + '</p>' + (r.dissent ? '<p><b>Not everyone agreed.</b> ' + esc(r.dissent) + '</p>' : '') +
+          (e.overridden ? '<div class="override"><b>Checked against the receipts.</b> ' + esc(e.overridden) + '</div>' : '') + '<div id="sentence"></div></div>';
         show("ruling-section");
-        setVerdict(r.verdict, "Votes: " + t.paid + " paid, " + t.partial + " partial, " + t.default + " default");
+        setVerdict(r.verdict, "The family: " + t.paid + " kept it, " + t.partial + " half credit, " + t.default + " owes");
         break;
       }
       case "hearing_ruling": {
         const r = e.ruling, t = e.tally;
         const majority = t.accepted > t.rejected ? "accepted" : t.rejected > t.accepted ? "rejected" : null;
         const overruled = majority && majority !== r.ruling
-          ? '<p class="override">The Chief Justice overruled the bench\'s ' + Math.max(t.accepted, t.rejected) + '–' + Math.min(t.accepted, t.rejected) + ' vote to ' + (majority === "accepted" ? "accept" : "reject") + ', because the exhibits contradict it.</p>'
+          ? '<p class="override">Uncle Dennis overruled the family. They went ' + Math.max(t.accepted, t.rejected) + ' to ' + Math.min(t.accepted, t.rejected) + ' for ' + (majority === "accepted" ? "letting it slide" : "saying no") + ', but the receipts say otherwise.</p>'
           : '';
-        $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Chief Justice ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
+        $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Uncle Dennis ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
           '<div class="big ' + esc(CLS[r.ruling]) + '">' + esc(LABEL[r.ruling]) + '</div>' +
-          '<div class="tally"><span class="pill soft">Accepted ' + t.accepted + '</span><span class="pill soft">Rejected ' + t.rejected + '</span></div>' +
+          '<div class="tally"><span class="pill soft">Buy it ' + t.accepted + '</span><span class="pill soft">Don\'t ' + t.rejected + '</span></div>' +
           overruled + '<p>' + esc(r.reason) + '</p><div id="sentence"></div></div>';
         show("ruling-section");
-        setVerdict(r.ruling, "Votes: " + t.accepted + " accepted, " + t.rejected + " rejected");
+        setVerdict(r.ruling, "The family: " + t.accepted + " buy it, " + t.rejected + " don't");
         break;
       }
       case "sentence": {
         const s = $("sentence");
-        if (s) s.innerHTML = '<div class="sentence"><div class="eyebrow">The sentence, carried out by code</div><ul>' + e.lines.map((l) => '<li>' + esc(l) + '</li>').join("") + '</ul></div>';
+        if (s) s.innerHTML = '<div class="sentence"><div class="eyebrow">What happens now</div><ul>' + e.lines.map((l) => '<li>' + esc(l) + '</li>').join("") + '</ul></div>';
         break;
       }
       case "proclamation": {
         const p = e.proclamation;
         $("proclamation").innerHTML = '<div class="tcard procl ' + (TINT[verdict] || "sand") + '"><div class="tcard-body">' +
-          '<div class="eyebrow">Dennis, town crier ' + tag(e) + '</div><div class="headline">' + esc(p.headline) + '</div>' +
+          '<div class="eyebrow">Uncle Dennis ' + tag(e) + '</div><div class="headline">' + esc(p.headline) + '</div>' +
           '<p class="text">' + esc(p.proclamation) + '</p><div id="audio-slot" class="audio-slot"></div>' +
-          '<div class="cols"><div class="col"><div class="eyebrow">The roast</div><ul>' + p.roast.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div>' +
-          '<div class="col"><div class="eyebrow">The advice</div><ul>' + p.advice.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div></div>' +
-          '<div class="sig">Signed, Dennis</div></div><span class="corner dark" aria-hidden="true">D</span></div>';
+          '<div class="cols"><div class="col"><div class="eyebrow">Just saying</div><ul>' + p.roast.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div>' +
+          '<div class="col"><div class="eyebrow">My advice</div><ul>' + p.advice.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div></div>' +
+          '<div class="sig">Uncle Dennis</div></div><span class="corner dark" aria-hidden="true">D</span></div>';
         show("proclamation-section");
         spoken = [p.headline + ".", p.proclamation, p.roast[0] || ""].join(" ");
         placeAudio();
@@ -209,8 +209,8 @@ const CLIENT_JS = String.raw`
       }
       case "audio": audioFile = e.file; placeAudio(); break;
       case "adjourned": {
-        setState("Adjourned", false);
-        $("status").textContent = "Court is adjourned.";
+        setState("Done", false);
+        $("status").textContent = "That's it for tonight.";
         const sk = $("skeleton"); if (sk) sk.remove();
         src.close(); break;
       }

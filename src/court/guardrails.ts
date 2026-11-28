@@ -1,6 +1,7 @@
 // The model proposes; code decides. These checks run on every opinion and ruling.
 
 import type { Dossier, Position } from "./types.js";
+import { SAY } from "./judges.js";
 
 /** Splits citations into ones that exist and ones that are struck from the record. */
 export function checkCites(cites: string[], d: Dossier): { kept: string[]; struck: string[] } {
@@ -37,11 +38,11 @@ export function clampVerdict(v: Position, d: Dossier): { verdict: Position; over
   const m = d.metrics;
   if (d.kind === "proof") {
     const pr = d.proof ?? { count: 0, required: 1 };
-    return { verdict: nearest, overridden: `The court cannot find "${v}": ${pr.count} of ${pr.required} required proofs were submitted. Verdict corrected to "${nearest}".` };
+    return { verdict: nearest, overridden: `That can't be "${SAY[v]}": only ${pr.count} of ${pr.required} proofs came in. Changed to "${SAY[nearest]}".` };
   }
   const why =
     v === "paid"
-      ? `The court cannot find "paid": the exhibits show ${m.activeDays} active days and ${m.qualifyingLines} qualifying lines against terms of ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines.`
-      : `The court cannot find "default": the exhibits show the terms were met (${m.activeDays} active days, ${m.qualifyingLines} qualifying lines).`;
-  return { verdict: nearest, overridden: `${why} Verdict corrected to "${nearest}".` };
+      ? `That can't be "kept it": the receipts show ${m.activeDays} days of work and ${m.qualifyingLines} real lines, and the deal was ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines.`
+      : `That can't be "owes Dennis": the receipts show the deal was met (${m.activeDays} days of work, ${m.qualifyingLines} real lines).`;
+  return { verdict: nearest, overridden: `${why} Changed to "${SAY[nearest]}".` };
 }

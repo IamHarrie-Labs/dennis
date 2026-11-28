@@ -60,15 +60,15 @@ export const PositionSchema = z.enum(POSITIONS);
 
 export const OpeningSchema = z.object({
   position: PositionSchema,
-  argument: z.string().describe("Your opening argument to the court, 40-90 words, in your own voice."),
-  cites: z.array(z.string()).describe("Exhibit IDs you rely on, e.g. [\"E3\", \"E4\"]. Only cite exhibits that exist."),
+  argument: z.string().describe("Your first take, 40-90 words, in your own voice."),
+  cites: z.array(z.string()).describe("Receipt IDs you rely on, e.g. [\"E3\", \"E4\"]. Only ones that exist."),
 });
 export type Opening = z.infer<typeof OpeningSchema>;
 
 export const RebuttalSchema = z.object({
-  addressing: z.string().describe("The id of the judge you are answering: hale, mercy or ledger (not yourself)."),
-  rebuttal: z.string().describe("Your rebuttal to that judge, 30-70 words, in your own voice."),
-  position: PositionSchema.describe("Your position after hearing the others. You may change it."),
+  addressing: z.string().describe("Who you are answering: hale, mercy or ledger (not yourself)."),
+  rebuttal: z.string().describe("Your comeback to them, 30-70 words, in your own voice."),
+  position: PositionSchema.describe("Where you stand now. You can change your mind."),
   cites: z.array(z.string()),
 });
 export type Rebuttal = z.infer<typeof RebuttalSchema>;
@@ -81,17 +81,17 @@ export type Vote = z.infer<typeof VoteSchema>;
 
 export const RulingSchema = z.object({
   verdict: PositionSchema,
-  majorityReasoning: z.string().describe("The court's reasoning, 50-100 words, citing exhibits by ID."),
+  majorityReasoning: z.string().describe("Your call in your own words, 40-90 words, pointing to receipts by ID."),
   cites: z.array(z.string()),
-  dissent: z.string().nullable().describe("If any judge voted differently, one sentence summarising their dissent; otherwise null."),
+  dissent: z.string().nullable().describe("If anyone at the table disagreed, one sentence on what they said; otherwise null."),
 });
 export type Ruling = z.infer<typeof RulingSchema>;
 
 export const ProclamationSchema = z.object({
-  headline: z.string().describe("A short all-caps headline, e.g. \"FOUND IN DEFAULT\"."),
-  proclamation: z.string().describe("The formal announcement, beginning 'Hear ye, hear ye!', 50-90 words."),
-  roast: z.array(z.string()).describe("2 or 3 roast lines about the work and the evidence, never about the person's identity, looks, or background."),
-  advice: z.array(z.string()).describe("2 or 3 specific, actionable pieces of advice drawn from the evidence."),
+  headline: z.string().describe("A few words, e.g. \"YOU OWE ME\"."),
+  proclamation: z.string().describe("Your message to them, 40-80 words, the way you'd text family. Start with their name or something like \"Alright, kid.\""),
+  roast: z.array(z.string()).describe("2 or 3 lines teasing the work and the receipts, never who they are."),
+  advice: z.array(z.string()).describe("2 or 3 specific things they could do tomorrow, based on the receipts."),
 });
 export type Proclamation = z.infer<typeof ProclamationSchema>;
 
@@ -113,6 +113,6 @@ export type CourtEvent =
 
 export const HearingVoteSchema = z.object({
   ruling: z.enum(["accepted", "rejected"]),
-  reason: z.string().describe("One or two sentences, under 40 words, citing exhibits by ID."),
+  reason: z.string().describe("One or two sentences, under 40 words, pointing to receipts by ID."),
 });
 export type HearingVote = z.infer<typeof HearingVoteSchema>;

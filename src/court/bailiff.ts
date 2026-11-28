@@ -48,7 +48,7 @@ export async function gatherEvidence(
   } else {
     const repos = await connectorJson<GhRepo[]>("github", `/users/${encodeURIComponent(user.login)}/repos?sort=pushed&per_page=30&type=owner`);
     const pick = repos.find((r) => !r.fork && !r.archived);
-    if (!pick) throw new EvidenceError(`${user.login} has no public repos of their own to put on trial.`);
+    if (!pick) throw new EvidenceError(`${user.login} has no public repos of their own to check.`);
     repo = pick;
   }
 
@@ -152,41 +152,41 @@ function buildExhibits(d: Dossier, inspected: GhCommit[], truncated: boolean): E
   const ex: Exhibit[] = [];
   const add = (title: string, summary: string) => ex.push({ id: `E${ex.length + 1}`, title, summary });
 
-  add("The repository",
+  add("The repo",
     `${d.repo.fullName}${d.repo.language ? `, written mostly in ${d.repo.language}` : ""}, ${d.repo.stars} stars. ` +
     `${d.repo.description ? `Described as: "${d.repo.description}".` : "It has no description."}`);
 
-  add("The terms",
+  add("The deal",
     t.windowDays === 1
-      ? `The defendant owed ${t.label}: at least ${t.minQualifyingLines} lines of real changes on this day.`
-      : `The defendant owed ${t.label}: activity on at least ${t.minActiveDays} of the last ${t.windowDays} days and at least ${t.minQualifyingLines} lines of real changes.`);
+      ? `They promised ${t.label}: at least ${t.minQualifyingLines} lines of real changes on this day.`
+      : `They promised ${t.label}: work on at least ${t.minActiveDays} of the last ${t.windowDays} days and at least ${t.minQualifyingLines} lines of real changes.`);
 
-  add("The commit ledger",
+  add("The commits",
     m.commits === 0
-      ? `No commits by ${d.defendant.login} ${t.windowDays === 1 ? "on the day in question" : `in the last ${t.windowDays} days`}. Last push to the repo: ${m.lastPushAt ? m.lastPushAt.slice(0, 10) : "never"}.`
+      ? `No commits by ${d.defendant.login} ${t.windowDays === 1 ? "that day" : `in the last ${t.windowDays} days`}. Last push to the repo: ${m.lastPushAt ? m.lastPushAt.slice(0, 10) : "never"}.`
       : `${m.commits} commit${m.commits === 1 ? "" : "s"} by ${d.defendant.login} on ${m.activeDays} different day${m.activeDays === 1 ? "" : "s"} ` +
-        `(${m.activeDayList.join(", ")}). Required: ${t.minActiveDays} days.`);
+        `(${m.activeDayList.join(", ")}). Needed: ${t.minActiveDays} days.`);
 
   add("Lines of real work",
-    `${m.qualifyingLines} qualifying lines changed, out of ${m.rawLines} raw lines. ` +
-    `${m.excludedFiles} file change${m.excludedFiles === 1 ? "" : "s"} excluded as lockfiles, build output or binaries. Required: ${t.minQualifyingLines}.` +
-    (truncated ? ` Only the first ${inspected.length} commits were inspected in detail.` : ""));
+    `${m.qualifyingLines} lines of real work, out of ${m.rawLines} lines changed in total. ` +
+    `${m.excludedFiles} file change${m.excludedFiles === 1 ? " was" : "s were"} lockfiles, build output or binaries, so they don't count. Needed: ${t.minQualifyingLines}.` +
+    (truncated ? ` Only the first ${inspected.length} commits were looked at closely.` : ""));
 
-  if (m.commits === 0 && m.merges) add("Suspicious activity", `The only activity was ${m.merges} merge commit${m.merges === 1 ? "" : "s"}, which bring in other people's work and do not count.`);
+  if (m.commits === 0 && m.merges) add("Anything fishy", `The only activity was ${m.merges} merge commit${m.merges === 1 ? "" : "s"}, which bring in other people's work and don't count.`);
   if (m.commits > 0) {
     const msgs = inspected.slice(0, 12).map((c) => `"${c.commit.message.split("\n")[0].slice(0, 70)}"`);
     add("The commit messages",
-      `${msgs.join("; ")}. ${m.lowEffortMessages} of ${m.commits} messages are low-effort (like "wip" or "fix").`);
+      `${msgs.join("; ")}. ${m.lowEffortMessages} of ${m.commits} messages are lazy ones (like "wip" or "fix").`);
 
     add("What was touched",
-      `${m.filesChanged} distinct files. Tests ${m.testsTouched ? "were" : "were not"} touched. Documentation ${m.docsTouched ? "was" : "was not"} touched.`);
+      `${m.filesChanged} different files. Tests ${m.testsTouched ? "were" : "weren't"} touched. Docs ${m.docsTouched ? "were" : "weren't"} touched.`);
 
     const flags: string[] = [];
     if (m.whitespaceOnlyCommits) flags.push(`${m.whitespaceOnlyCommits} commit${m.whitespaceOnlyCommits === 1 ? " changes" : "s change"} only whitespace or reorder lines`);
     if (m.reverts) flags.push(`${m.reverts} revert${m.reverts === 1 ? "" : "s"}`);
     if (m.merges) flags.push(`${m.merges} merge commit${m.merges === 1 ? " was" : "s were"} left out, because merges bring in other people's work`);
-    if (m.othersCommits) flags.push(`${m.othersCommits} commit${m.othersCommits === 1 ? " was" : "s were"} made by someone else and do not count`);
-    add("Suspicious activity", flags.length ? `${flags.join("; ")}.` : "Nothing suspicious found.");
+    if (m.othersCommits) flags.push(`${m.othersCommits} commit${m.othersCommits === 1 ? " was" : "s were"} made by someone else and don't count`);
+    add("Anything fishy", flags.length ? `${flags.join("; ")}.` : "Nothing fishy.");
   }
   return ex;
 }
