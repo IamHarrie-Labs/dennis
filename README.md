@@ -77,7 +77,7 @@ Free models get rate-limited and sometimes return malformed answers. A model tha
 | Anthropic, OpenAI, Ollama, TypeSafe | Any role, by setting its provider | Sprites connector |
 | Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
 | ElevenLabs | Dennis's voice | Sprites connector |
-| Apify | Fact-checks excuses | Sprites connector |
+| Apify | Fact-checks excuses with a web search (starts an Actor run and polls it) | Sprites connector |
 | Pinecone | Remembers excuses as precedent. The index creates itself, with built-in text embeddings. | Sprites connector |
 | Photon | Dennis's iMessage line | Project ID and secret |
 
@@ -130,6 +130,7 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 - The server connects to Photon and stays connected, reconnecting when the stream drops.
 - Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
 - Excuse hearings with live AI: the bench voted, Claude ruled, code marked the day excused, and the ruling was stored in Pinecone through its connector as precedent for the next hearing.
+- Fact-checked hearings: Apify searched the web through its connector, and the Chief Justice used the result to overrule a bench that had voted to accept a false excuse.
 
 **Verified locally with scripted judges:**
 - Proof promises, defaults, interest and excuse hearings, end to end in the browser.
@@ -137,6 +138,6 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 
 **Not yet verified:**
 - An iMessage round trip. The server is connected to Photon, but no test text has reached it yet: the test iPhone was sending from an email address while iMessage activated its phone number, and Photon's free shared line only accepts phone numbers.
-- The hired pen, voice notes (ElevenLabs) and fact-checks (Apify). These connectors aren't connected on the live Sprite yet.
+- The hired pen and voice notes (ElevenLabs). ElevenLabs isn't connected on the live Sprite yet.
 
 Every scripted ("demo") result is labelled on the page.

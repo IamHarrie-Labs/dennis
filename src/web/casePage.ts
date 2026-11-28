@@ -150,10 +150,14 @@ const CLIENT_JS = String.raw`
       }
       case "hearing_ruling": {
         const r = e.ruling, t = e.tally;
+        const majority = t.accepted > t.rejected ? "accepted" : t.rejected > t.accepted ? "rejected" : null;
+        const overruled = majority && majority !== r.ruling
+          ? '<p class="override">The Chief Justice overruled the bench\'s ' + Math.max(t.accepted, t.rejected) + '–' + Math.min(t.accepted, t.rejected) + ' vote to ' + (majority === "accepted" ? "accept" : "reject") + ', because the exhibits contradict it.</p>'
+          : '';
         $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Chief Justice ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
           '<div class="big ' + esc(CLS[r.ruling]) + '">' + esc(LABEL[r.ruling]) + '</div>' +
           '<div class="tally"><span class="pill soft">Accepted ' + t.accepted + '</span><span class="pill soft">Rejected ' + t.rejected + '</span></div>' +
-          '<p>' + esc(r.reason) + '</p><div id="sentence"></div></div>';
+          overruled + '<p>' + esc(r.reason) + '</p><div id="sentence"></div></div>';
         show("ruling-section");
         setVerdict(r.ruling, "Votes: " + t.accepted + " accepted, " + t.rejected + " rejected");
         break;
