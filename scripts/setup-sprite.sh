@@ -54,4 +54,4 @@ sprite-env services delete dennis >/dev/null 2>&1 || true
 sprite-env services create dennis --cmd node --args dist/server.js --dir "$APP_DIR" --env "$ENV_LIST" --http-port 8080
 echo
 echo "Dennis is running. Logs: /.sprite/logs/services/dennis.log"
-echo "Make the site public from your computer with: sprite url update -s <sprite name> --auth public"
+echo "Make the site public from your computer with: sprite config update -s <sprite name> --url-auth public"

@@ -92,7 +92,7 @@ npx tsx scripts/offline.ts
 2. Run `scripts/setup-sprite.sh <your repo URL>` inside the Sprite. The first run creates `~/dennis.env`; fill it in and run the script again.
 3. Make the site public:
    ```powershell
-   sprite url update -s dennis --auth public
+   sprite config update -s dennis --url-auth public
    ```
 4. Connect GitHub, Anthropic, Ollama Cloud and OpenRouter in the Fly.io dashboard under **Sprites → Connectors**. ElevenLabs and Apify are optional.
 
