@@ -31,7 +31,10 @@ export async function runTrial(dossier: Dossier, emit: Emit): Promise<void> {
         standin: () => standinOpening(j, dossier, fair),
       });
       const { kept, struck } = checkCites(r.value.cites, dossier);
-      const opening = { ...r.value, cites: kept };
+      // A one-word "opinion" isn't a take. Use the scripted one, and label it as such.
+      const tooShort = r.value.argument.trim().split(/\s+/).length < 8;
+      const opening = { ...r.value, cites: kept, argument: tooShort ? standinOpening(j, dossier, r.value.position).argument : r.value.argument };
+      if (tooShort) r.standin = true;
       openings.set(j.id, opening);
       present.push(j);
       emit({ type: "opening", judge: j.id, opening, struck, model: r.model, standin: r.standin });
