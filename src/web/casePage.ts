@@ -225,7 +225,18 @@ const CLIENT_JS = String.raw`
     else $("copied").textContent = url;
   });
 
-  const src = new EventSource("/case/" + CASE.id + "/events" + qs);
-  src.onmessage = (m) => { const x = JSON.parse(m.data); if (seen.has(x.seq)) return; seen.add(x.seq); handle(x.event); };
+  // The live feed. The server pings every 15 seconds; if the line goes quiet for 25 seconds before
+  // the night is over, reconnect. Events already shown are skipped, so the page picks up where it was.
+  let src, lastHeard = Date.now(), finished = false;
+  function connect() {
+    src = new EventSource("/case/" + CASE.id + "/events" + qs);
+    src.onmessage = (m) => { lastHeard = Date.now(); const x = JSON.parse(m.data); if (x.event.type === "adjourned") finished = true; if (seen.has(x.seq)) return; seen.add(x.seq); handle(x.event); };
+    src.addEventListener("ping", () => { lastHeard = Date.now(); });
+  }
+  connect();
+  const watchdog = setInterval(() => {
+    if (finished) { clearInterval(watchdog); return; }
+    if (Date.now() - lastHeard > 25000) { src.close(); lastHeard = Date.now(); connect(); }
+  }, 5000);
 })();
 `;
