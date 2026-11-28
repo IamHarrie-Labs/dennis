@@ -29,11 +29,21 @@ export async function ask<S extends z.ZodType>(o: AskOptions<S>): Promise<AskRes
   if (config.mode === "standin" || !(await available(o.provider))) {
     return { value: o.schema.parse(o.standin()), provider: o.provider, model: "stand-in", standin: true };
   }
-  const value =
-    o.provider === "anthropic" ? await askAnthropic(o)
-    : o.provider === "ollama" ? await askOllama(o)
-    : await askOpenAICompatible(o);
-  return { value, provider: o.provider, model: o.model, standin: false };
+  const once = () =>
+    o.provider === "anthropic" ? askAnthropic(o)
+    : o.provider === "ollama" ? askOllama(o)
+    : askOpenAICompatible(o);
+  // Free and shared models get rate-limited or return malformed JSON now and then.
+  // Try twice; if the model still fails, the court reads from the script and the page labels it "demo".
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      return { value: await once(), provider: o.provider, model: o.model, standin: false };
+    } catch (err) {
+      console.warn(`[llm] ${o.provider}/${o.model} attempt ${attempt} failed: ${String((err as Error).message ?? err).slice(0, 200)}`);
+      if (attempt === 1) await new Promise((r) => setTimeout(r, 2500));
+    }
+  }
+  return { value: o.schema.parse(o.standin()), provider: o.provider, model: "stand-in", standin: true };
 }
 
 let anthropicClient: Anthropic | null = null;
