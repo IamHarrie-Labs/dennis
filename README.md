@@ -4,19 +4,25 @@
 
 Built for Fly.io Hacksgiving 2026. It runs on Fly.io Sprites and reaches outside services through Sprites connectors.
 
+**Live:** https://dennis-b54qp.sprites.app
+
 ## Try it in one minute
 
 Open the site and put any public GitHub username on trial. You'll watch the evidence come in, the judges argue, the ruling get checked, and Dennis announce it. Open-court trials are unlisted: only people with the link can see them.
 
 To make your own promises, text **LOGIN** to Dennis's iMessage number. He replies with a link to your private town.
 
+No iPhone? Press **Try a demo town**. You get a private town in your browser that works the same way. Dennis's texts appear on the page instead of going to a phone, and the vault is simulated so visitors can't use up the account's Sprites.
+
 ## How a night in court works
 
 1. **The bailiff gathers evidence.** For a GitHub promise, that's the day's commits as numbered exhibits. Lockfiles, build output, merge commits and whitespace-only changes don't count. For a photo or note promise, it's what you texted in; the clerk describes each photo.
-2. **Three judges argue**, each on a different model, in three rounds: opening, rebuttal aimed at a colleague, and a final vote.
-   - Judge Hale, the Hanging Judge (Anthropic)
-   - Judge Mercy, the Soft Touch (Ollama Cloud)
-   - Judge Ledger, the Forensic Accountant (OpenAI by default; set `JUDGE_LEDGER_PROVIDER` to `typesafe`, `ollama` or `openrouter`)
+2. **Three judges argue**, each on a different model from a different lab, in three rounds: opening, rebuttal aimed at a colleague, and a final vote.
+   - Judge Hale, the Hanging Judge
+   - Judge Mercy, the Soft Touch
+   - Judge Ledger, the Forensic Accountant
+
+   Every role (each judge, the Chief Justice and Dennis) names its own provider and model in settings, so the court runs on whichever connectors are connected. See [Which models run the court](#which-models-run-the-court).
 3. **The Chief Justice rules**: paid, partial or default.
 4. **Code checks the ruling against the evidence.** A citation of an exhibit that doesn't exist is struck from the record. A ruling the numbers don't support is corrected on the page, with the reason.
 5. **Code carries out the sentence.**
@@ -45,16 +51,30 @@ To make your own promises, text **LOGIN** to Dennis's iMessage number. He replie
 | `STOP` | Leaves every town you joined |
 | `CALL ME <name>` | Sets the name Dennis uses |
 
+## Which models run the court
+
+The live court runs on free models through the OpenRouter connector:
+
+| Role | Model |
+|---|---|
+| Judge Hale | NVIDIA Nemotron 3.5 Super |
+| Judge Mercy | Particle 1 |
+| Judge Ledger | Baidu ERNIE 5.5 Flash |
+| Chief Justice and Dennis | NVIDIA Nemotron 3.5 Super |
+
+Each role is set with two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected, but Ollama's API asks for paid credits for every model, so no role uses it yet.
+
+Free models get rate-limited and sometimes return malformed answers. A model that fails is retried once. If it fails again, that answer comes from the script and the page labels it "demo". Dennis's headline always comes from the ruling, and a roast or advice line that comes back empty or garbled is replaced from the script.
+
 ## Services and what each one does
 
 | Service | Role | How it's reached |
 |---|---|---|
 | Fly.io Sprites | The court runs on one Sprite. Each promise's vault is its own Sprite, checkpointed and restored. | Sprites API |
 | GitHub | Evidence, and the hired pen's pull requests | Sprites connector |
-| Anthropic | Judge Hale, the Chief Justice, Dennis, the clerk's eyes | Sprites connector |
-| Ollama Cloud | Judge Mercy | Sprites connector |
-| OpenAI | Judge Ledger (or TypeSafe, Ollama or OpenRouter, set by `JUDGE_LEDGER_PROVIDER`) | Sprites connector |
-| TypeSafeAI | Optional Chief Justice (`CHIEF_JUSTICE_PROVIDER=typesafe`) | Sprites connector |
+| OpenRouter | The judges, the Chief Justice and Dennis (free models) | Sprites connector |
+| Anthropic, OpenAI, Ollama, TypeSafe | Any role, by setting its provider | Sprites connector |
+| Anthropic | The clerk's eyes (describes photo proofs) | Sprites connector, optional |
 | ElevenLabs | Dennis's voice | Sprites connector |
 | Apify | Fact-checks excuses | Sprites connector |
 | Pinecone | Remembers excuses as precedent (falls back to local records) | API key, optional |
@@ -94,7 +114,8 @@ npx tsx scripts/offline.ts
    ```powershell
    sprite config update -s dennis --url-auth public
    ```
-4. Connect GitHub, Anthropic, Ollama and OpenAI in the Fly.io dashboard under **Sprites → Connectors**. ElevenLabs and Apify are optional. A judge whose connector is missing reads from the script, and the page labels that answer "demo".
+4. Connect GitHub and OpenRouter in the Fly.io dashboard under **Sprites → Connectors**, then give the Sprite access to each one. ElevenLabs and Apify are optional. A role whose connector is missing reads from the script, and the page labels that answer "demo".
+5. Set each role's provider and model in `~/dennis.env` (see [Which models run the court](#which-models-run-the-court)) and run the setup script again.
 
 ## Tests
 
@@ -106,13 +127,18 @@ There are 19 tests. They cover the guardrails, the evidence measurements, the in
 
 ## What has and hasn't been verified
 
-**Verified:**
-- Full trials on real public GitHub data.
-- Proof promises, defaults, interest and excuse hearings, run end to end in the browser with scripted judges.
+**Verified on the live Sprite:**
+- Full trials with live AI on real GitHub data: three judges, the Chief Justice and Dennis, all through Sprites connectors, with no scripted answers. A trial takes about 80 seconds.
+- Real vault Sprites: created with the repository cloned in, checkpointed on a paid day, and restored on a default. A file added after the opening checkpoint was gone after the restore.
+- The server connects to Photon and stays connected, reconnecting when the stream drops.
+- Demo towns: promises, holding court and Dennis's messages, with a simulated vault.
+
+**Verified locally with scripted judges:**
+- Proof promises, defaults, interest and excuse hearings, end to end in the browser.
 - Private trials return "not found" without the owner's session or share link.
 
 **Not yet verified:**
-- Live AI judges through Sprites connectors, real vault checkpoints, iMessage delivery, the hired pen, voice, fact-checks and Pinecone. These need the deployed Sprite and connected accounts. Until then, the vault runs in a clearly labelled simulated mode.
-- The exact output of the Sprites exec endpoint, which isn't documented. The vault code only checks for success.
+- An iMessage round trip. The server is connected to Photon, but no test text has reached it yet: the test iPhone was sending from an email address while iMessage activated its phone number, and Photon's free shared line only accepts phone numbers.
+- The hired pen, voice notes (ElevenLabs), fact-checks (Apify) and Pinecone precedents. None of these connectors is connected on the live Sprite.
 
 Every scripted ("demo") result is labelled on the page.
