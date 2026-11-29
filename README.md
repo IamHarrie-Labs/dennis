@@ -6,9 +6,14 @@ Built for Fly.io Hacksgiving 2026. Dennis lives on a Fly.io Sprite, and every pr
 
 **Live:** https://dennis-b54qp.sprites.app
 
-[![Watch the 68-second demo](media/demo-poster.jpg)](media/dennis-demo.mp4)
+> **Judges, start here.** No sign-up, no phone, about two minutes.
+> 1. Open [the site](https://dennis-b54qp.sprites.app) and press **See a real night**. That's a real night: the receipts, the family arguing in three rounds, Dennis's call and his voice note.
+> 2. Go back and press **Try it without a phone**. Make a promise, say "Read 20 pages", then send a note with **Submit proof**.
+> 3. Press **Check now**. In about 20 seconds the family has argued it out and Dennis's text and voice note are on your page.
 
-[Watch the demo (68 seconds, MP4)](media/dennis-demo.mp4)
+[![Watch the 68-second demo](media/demo-poster.jpg)](https://drive.google.com/file/d/1JYKjx7mZRcSdllIUhMzpZBoWQvdbl4wT/view?usp=sharing)
+
+[Watch the demo (68 seconds)](https://drive.google.com/file/d/1JYKjx7mZRcSdllIUhMzpZBoWQvdbl4wT/view?usp=sharing) · [download the MP4](media/dennis-demo.mp4)
 
 ---
 
@@ -18,6 +23,7 @@ Built for Fly.io Hacksgiving 2026. Dennis lives on a Fly.io Sprite, and every pr
 - [What you can promise](#what-you-can-promise)
 - [The family](#the-family)
 - [What happens at 10 PM](#what-happens-at-10-pm)
+- [Why it needs a Sprite](#why-it-needs-a-sprite)
 - [How it's built](#how-its-built)
 - [Where things are in the code](#where-things-are-in-the-code)
 - [Running it yourself](#running-it-yourself)
@@ -81,6 +87,16 @@ Step by step:
 7. **Excuses.** Reply with one and the family hears it. They see your past excuses (from Pinecone) and a quick web fact-check (from Apify). If they buy it, the day costs nothing extra. You get one a week.
 
 <p align="center"><img src="media/diagrams/vault.png" alt="The vault: collateral locked, then each day is saved with a checkpoint or rolled back to the last good day" width="720"></p>
+
+## Why it needs a Sprite
+
+Dennis only works if breaking a promise costs you something real. Sprites are what make that true.
+
+- **Your work is the stake, and it lives on its own Sprite.** Every promise gets a vault Sprite with your proof (or a copy of your repo) inside. When you keep your word, Dennis takes a Sprites checkpoint and the day is saved. When you don't, he restores the last good checkpoint and that day is gone from the vault. Without checkpoints, "you owe me" would just be a red number in a database. See [src/loans/vault.ts](src/loans/vault.ts).
+- **Rolling you back can't hurt Dennis.** The vaults are separate Sprites, so restoring one never touches Dennis's own records: your nights, his messages, the arguments. That's also why one Sprite per promise beats one big machine.
+- **No keys on the box.** The family reads your photos and your commits, so the box sees personal stuff. The AI models, the voice, GitHub, Pinecone and Apify all go through Sprites connectors, and Fly attaches each key on the way out, so none of those keys are on the disk. The only secrets on the box are the iMessage and Telegram ones, which can't use a connector and sit in the Sprite's private settings file. See [src/lib/connectors.ts](src/lib/connectors.ts).
+- **He has to be awake at 10 PM.** A Sprite pauses when it's idle, and a paused Sprite would sleep through the night it's supposed to judge. Dennis holds a Sprites task open and renews it every minute, so the clock keeps running. See `stayAwake` in [src/server.ts](src/server.ts).
+- **He remembers.** Promises, every night's argument and every message live in SQLite on the Sprite's own disk, so they survive pauses, restarts and deploys.
 
 ## How it's built
 

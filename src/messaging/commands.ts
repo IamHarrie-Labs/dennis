@@ -37,21 +37,22 @@ export function parseCommand(raw: string): Command {
 }
 
 const HELP = [
-  "It's your Uncle Dennis. Here's what you can text me:",
-  "LOGIN: a link to your page",
-  "STATUS: what you owe me today",
-  "DONE <what you did>: send proof as a note (or just send a photo)",
-  "EXCUSE <why>: tell me why you missed a day",
-  "STOP: stop getting updates about someone else",
+  "Here's what you can send me:",
+  "",
+  "LOGIN - your page",
+  "STATUS - what you owe me today",
+  "DONE ran 5k - tell me what you did, or just send a photo",
+  "EXCUSE - tell me why you missed a day",
+  "STOP - stop hearing about a friend",
 ].join("\n");
 
-const loginText = (userId: string) => `Here's your link. It works once, for 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(userId)}`;
+const loginText = (userId: string) => `Tap this to open your page. It only works once, so use it in the next 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(userId)}`;
 
 export async function handleInbound(m: Inbound, reply: (body: string) => Promise<void>): Promise<void> {
   const existing = userByPhone(m.from);
 
   if (m.attachment) {
-    if (!existing) { await reply(`Hey, it's Uncle Dennis. Text LOGIN first so I know who you are.`); return; }
+    if (!existing) { await reply(`Hey, it's Uncle Dennis. Text me LOGIN first so I know who you are.`); return; }
     const p = proofPromise(existing.id);
     if (!p) { await reply("You haven't made me a promise that takes photos yet. Text LOGIN and set one up."); return; }
     const bytes = await m.attachment.read();
@@ -86,7 +87,7 @@ export async function handleInbound(m: Inbound, reply: (body: string) => Promise
   // Everything else is for people with promises. Texting Dennis is how you sign up.
   const { user, created } = existing ? { user: existing, created: false } : findOrCreateUser(m.from);
   if (created) {
-    await reply(`Hey, it's your Uncle Dennis. Make me a promise and I'll check every night that you kept it. The family will have opinions, trust me.\n\nWhat should I call you? Reply "call me" and your first name.\n\n${loginText(user.id)}`);
+    await reply(`Hey, it's Uncle Dennis!\n\nTell me something you're going to do, like run 3 times this week, and I'll check on you every night.\n\nWhat's your name? Reply like this: call me Sam\n\n${loginText(user.id)}`);
     return;
   }
 

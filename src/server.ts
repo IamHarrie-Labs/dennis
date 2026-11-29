@@ -81,7 +81,7 @@ app.post("/signin", async (c) => {
     return c.html(signinPage({ devLink: `${config.publicUrl}/auth/${createLoginLink(user.id)}` }));
   }
   const user = userByPhone(phone);
-  if (user) await send(user.phone, `Here's your link. It works once, for 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
+  if (user) await send(user.phone, `Tap this to open your page. It only works once, so use it in the next 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
   return c.html(signinPage({ sent: true }));
 });
 
