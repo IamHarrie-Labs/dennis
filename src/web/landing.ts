@@ -17,6 +17,9 @@ const CSS = `
 html,body{overflow-x:clip}
 .js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .js [data-reveal].in{opacity:1;transform:none}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.w>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--d,0s) + .1s + var(--i,0) * 55ms)}
+.in .w>span{transform:none}
 .L-sec{margin-top:clamp(88px,11vw,140px)}
 .L-head{text-align:center;max-width:720px;margin:0 auto 40px}
 .L-head p{color:var(--on-shell-2);font-size:17px;margin:14px auto 0;max-width:54ch}
@@ -55,7 +58,6 @@ html,body{overflow-x:clip}
 .btn.line-btn:hover{background:var(--panel)}
 .lh-proof{margin-top:16px;color:var(--on-shell-2);font-size:13px}
 
-.stage-cap{margin:18px auto 0;color:var(--on-shell-2);font-size:13px;text-align:center}.stage-cap a{color:var(--on-shell)}
 button.vn{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;width:100%;text-align:left}
 .stage{position:relative;text-align:left;height:650px;margin:56px auto 0;max-width:1080px;--p:0}
 .phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:300px;height:620px;background:#17111d;border-radius:46px;padding:11px;box-shadow:0 50px 90px -40px #0009,inset 0 0 0 2px #5a4b68;z-index:3}
@@ -154,7 +156,7 @@ button.vn{appearance:none;border:0;background:none;color:inherit;font:inherit;cu
 @media (max-width:640px){.stage{margin-top:40px}.phone{width:min(290px,100%);height:580px}.fam{grid-template-columns:1fr}.lh{padding-top:40px}
   .ticker{margin:0 -16px}.pcard{width:250px}.L-head{margin-bottom:28px}.card-in{padding:22px}.r{padding:11px 14px}
   .lh-cta .btn,.lh-cta form{width:100%}.lh-cta .btn{justify-content:center}.gh .summon{border-radius:24px}}
-@media (prefers-reduced-motion:reduce){.ticker-row{animation:none;flex-wrap:wrap;width:auto}.stack{animation:none}.js [data-reveal]{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ticker-row{animation:none;flex-wrap:wrap;width:auto}.stack{animation:none}.js [data-reveal]{opacity:1;transform:none}.w>span{transform:none;transition:none}}
 `;
 
 type Line = { w: "H" | "M" | "T" | "D"; t: string; v?: boolean } | { note: string; big?: string };
@@ -200,12 +202,11 @@ function heroStage(): string {
     <div class="phone"><div class="phone-scr">
       <div class="chat-top">
         <div class="chat-avs"><span>H</span><span>M</span><span>T</span><span>D</span></div>
-        <b>The family</b><small>gaearon's week, Sat 28 Nov</small>
+        <b>The family</b><small>Sat 28 Nov, 11:29 PM UTC</small>
       </div>
       <div class="chat" id="chat" aria-label="A real night: the family arguing over gaearon's week"></div>
     </div></div>
-  </div>
-  <p class="stage-cap">A real night from the live site, quoted word for word. <a href="/case/${SHOWCASE_CASE}">See the whole night</a></p>`;
+  </div>`;
 }
 
 const STEPS = [
@@ -349,6 +350,22 @@ export function landing(error?: string, user?: { name: string } | null): string 
 function clientJs(): string {
   return `(function(){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Headings rise in word by word once their block is revealed.
+  document.querySelectorAll("h1[data-reveal],[data-reveal] h1,[data-reveal] h2,[data-reveal] .big").forEach(function(h){
+    var i = 0, walk = function(n){ Array.prototype.slice.call(n.childNodes).forEach(function(c){
+      if (c.nodeType === 1) return walk(c);
+      if (c.nodeType !== 3 || !c.textContent.trim()) return;
+      var frag = document.createDocumentFragment();
+      c.textContent.split(/(\\s+)/).forEach(function(part){
+        if (!part) return;
+        if (/^\\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+        var w = document.createElement("span"); w.className = "w"; var inner = document.createElement("span");
+        inner.textContent = part; inner.style.setProperty("--i", i++); w.appendChild(inner); frag.appendChild(w);
+      });
+      c.parentNode.replaceChild(frag, c);
+    }); };
+    walk(h);
+  });
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { threshold: 0.12 });
   document.querySelectorAll("[data-reveal]").forEach(function(el){ if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); else io.observe(el); });
 
