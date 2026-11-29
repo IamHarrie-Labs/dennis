@@ -1,0 +1,24 @@
+name: Keep Dennis awake
+
+# Sprites go to sleep when nobody is using them. Dennis's nightly checks run on a
+# timer inside the server, and a sleeping Sprite can be slow to answer the first
+# visitor, so this pings the site every few minutes.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ping the site
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 https://dennis-b54qp.sprites.app/ || true)
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          exit 1
