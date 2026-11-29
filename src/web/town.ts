@@ -151,23 +151,23 @@ export function townPage(d: TownData): string {
         <form class="tcard-body stack" method="post" action="/promises">
           <div class="eyebrow">New promise</div>
           <label class="field light"><span>What are you promising?</span>
-            <input id="title" name="title" required maxlength="80" placeholder="Finish the landing page"></label>
+            <input id="title" name="title" required maxlength="80" placeholder="Read 20 pages a night"></label>
           <fieldset class="seg-input">
             <legend class="sr">How Dennis checks it</legend>
-            <label><input type="radio" name="kind" value="github" checked><span>GitHub commits</span></label>
-            <label><input type="radio" name="kind" value="proof"><span>Photo or note</span></label>
+            <label><input type="radio" name="kind" value="proof" checked><span>Photo or note</span></label>
+            <label><input type="radio" name="kind" value="github"><span>GitHub commits</span></label>
           </fieldset>
           <label class="field light" data-for="github"><span>Repository</span>
             <input id="repo" name="repo" maxlength="140" placeholder="username/repo" autocapitalize="off" spellcheck="false"></label>
           <div class="row2">
-            <label class="field light"><span data-unit>Lines a day</span>
-              <input id="amount" name="amount" type="number" min="1" max="5000" value="100" required></label>
+            <label class="field light"><span data-unit>Proofs a day</span>
+              <input id="amount" name="amount" type="number" min="1" max="5000" value="1" required></label>
             <label class="field light"><span>For how many days</span>
               <select id="days" name="days"><option>3</option><option>5</option><option selected>7</option><option>14</option><option>30</option></select></label>
           </div>
           <label class="field light"><span>Dennis checks at</span>
             <select id="hour" name="hour">${[18, 19, 20, 21, 22, 23].map((h) => `<option value="${h}"${h === 22 ? " selected" : ""}>${h - 12}pm</option>`).join("")}</select></label>
-          <label class="check" data-for="github"><input type="checkbox" name="pen" value="1"><span>Let the hired pen open a draft pull request when I default</span></label>
+          <label class="check" data-for="github"><input type="checkbox" name="pen" value="1"><span>If I miss a day, let Dennis open a draft pull request with the work done for me</span></label>
           <input type="hidden" name="tz" id="tz" value="UTC">
           <button class="btn dark" type="submit">Make the promise</button>
           <p class="muted small">Miss a day and you owe him 20% extra. Your work goes into a vault on its own Sprite.</p>

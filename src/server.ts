@@ -231,7 +231,7 @@ app.post("/promise/:id/proof", async (c) => {
     mkdirSync(join(DATA, "proofs"), { recursive: true });
     writeFileSync(join(DATA, "proofs", name), bytes);
     const description = await describePhoto(bytes, photo.type, r.p.title).catch(() => "A photo was submitted. The clerk could not examine it.");
-    addProof(r.p, "photo", note ? `${description} The debtor adds: "${note}"` : description, { path: join(DATA, "proofs", name), mime: photo.type });
+    addProof(r.p, "photo", note ? `${description} They added: "${note}"` : description, { path: join(DATA, "proofs", name), mime: photo.type });
     await storeProof(r.p.id, name, bytes).catch((e) => console.error("[vault] proof", e));
   } else {
     addProof(r.p, "note", note);

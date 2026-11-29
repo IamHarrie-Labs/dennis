@@ -41,7 +41,7 @@ export function findOrCreateUser(phone: string): { user: User; created: boolean 
 export function setName(userId: string, name: string): void {
   db.prepare("UPDATE users SET name = ? WHERE id = ?").run(name.trim().slice(0, 40), userId);
 }
-export const displayName = (u: User) => u.name || "The debtor";
+export const displayName = (u: User) => u.name || "Kid";
 
 /** Demo towns let anyone try Dennis without iMessage. Their handle is "demo:<random>", so nothing is ever texted. */
 export const isDemoHandle = (handle: string) => handle.startsWith("demo:");

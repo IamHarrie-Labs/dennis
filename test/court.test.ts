@@ -118,3 +118,19 @@ test("humanize strips the mechanical signs of machine writing", async () => {
   assert.equal(humanize("He\u2019s showcasing \u201Creal\u201D work in order to delve into it."), "He's showing \"real\" work to dig into it.");
   assert.deepEqual(humanizeDeep({ position: "paid", reason: "Moreover, it underscores the gap." }), { position: "paid", reason: "It shows the gap." });
 });
+
+test("a promise made after tonight's check time starts tomorrow, so proof sent now still counts", async () => {
+  const { createDemoUser } = await import("../src/accounts/accounts.ts");
+  const { createPromise, currentDay, addProof } = await import("../src/loans/promises.ts");
+  const { addDays, localDay } = await import("../src/lib/time.ts");
+  const u = createDemoUser();
+  const hour = new Date().getUTCHours();
+  const today = localDay(new Date(), "UTC");
+  const late = await createPromise(u, { title: "Read 20 pages", kind: "proof", amount: 1, days: 7, tz: "UTC", deadlineHour: hour, hiredPen: false });
+  assert.equal(currentDay(late.id)?.day, addDays(today, 1));
+  assert.equal(addProof(late, "note", "read 22 pages")?.day, addDays(today, 1));
+  if (hour < 23) {
+    const early = await createPromise(u, { title: "Run", kind: "proof", amount: 1, days: 7, tz: "UTC", deadlineHour: hour + 1, hiredPen: false });
+    assert.equal(currentDay(early.id)?.day, today);
+  }
+});

@@ -44,7 +44,10 @@ export interface NewPromise {
 
 export async function createPromise(user: User, p: NewPromise): Promise<Promise_> {
   const id = newId();
-  const start = localDay(new Date(), p.tz);
+  // A promise made after tonight's check time starts tomorrow. Otherwise the clock would judge
+  // today straight away, before the person had any chance to send proof.
+  const today = localDay(new Date(), p.tz);
+  const start = Date.now() >= localTime(today, p.deadlineHour, p.tz).getTime() ? addDays(today, 1) : today;
   db.prepare(`INSERT INTO promises (id, user_id, title, kind, repo, github_login, unit, base_amount, days, start_day, tz, deadline_hour, interest_pct, hired_pen, status, created_at)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 20, ?, 'active', ?)`)
     .run(id, user.id, p.title, p.kind, p.repo ?? null, p.githubLogin ?? null, p.kind === "github" ? "lines" : "proofs",
