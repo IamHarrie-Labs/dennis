@@ -45,7 +45,7 @@ const CLIENT_JS = String.raw`
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const LABEL = {paid: "Kept it", partial: "Half credit", default: "Owes Dennis", accepted: "Allowed", rejected: "Nice try"};
   const CLS = {paid: "paid", partial: "partial", default: "default", accepted: "paid", rejected: "default"};
-  const TINT = {paid: "mint", partial: "sand", default: "blush", accepted: "mint", rejected: "blush"};
+  const TINT = {paid: "lav", partial: "sand", default: "blush", accepted: "lav", rejected: "blush"};
   const qs = CASE.share ? "?s=" + encodeURIComponent(CASE.share) : "";
   const judge = (id) => CASE.judges.find((j) => j.id === id) || {id: id, name: id, title: "", tint: "lav"};
   const SHORT = {paid: "Kept it", partial: "Half", default: "Owes", accepted: "Buys it", rejected: "Doesn't"};

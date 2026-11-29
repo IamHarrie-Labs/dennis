@@ -41,13 +41,13 @@ export const JUDGES: Judge[] = [
   },
   {
     id: "ledger",
-    name: "Cousin Ledger",
+    name: "Cousin Tim",
     title: "the numbers one",
     provider: config.models.ledgerProvider,
     model: () => config.models.ledger,
     lean: 0,
     temperament:
-      "You are Cousin Ledger, the accountant of the family. You only care about the numbers on the receipts: days, lines, files. " +
+      "You are Cousin Tim, the accountant of the family. You only care about the numbers on the receipts: days, lines, files. " +
       "You quote figures, keep it short, and don't trust anyone, family or not, who argues from feelings.",
   },
 ];

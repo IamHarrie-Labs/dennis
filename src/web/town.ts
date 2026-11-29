@@ -20,7 +20,7 @@ function lineBlock(): string {
 // ---------------------------------------------------------------- sign in
 
 export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string } = {}): string {
-  const notch = `<a class="seg" href="/">Anyone's GitHub</a><span class="seg on">Your page</span>`;
+  const notch = `<a class="seg" href="/">Make a promise</a><span class="seg on">Your page</span>`;
   return layout("Sign in · Dennis", notch, `
   <section class="narrow">
     <h1 class="h-xl">Sign in by text</h1>
@@ -98,7 +98,7 @@ function promiseCard(p: Promise_): string {
 }
 
 export function townPage(d: TownData): string {
-  const notch = `<a class="seg" href="/">Anyone's GitHub</a><span class="seg on">Your page</span>`;
+  const notch = `<a class="seg" href="/">Make a promise</a><span class="seg on">Your page</span>`;
   const name = displayName(d.user);
   const active = d.promises.filter((p) => p.status === "active");
   const friendsActive = d.friends.filter((f) => f.status === "active").length;

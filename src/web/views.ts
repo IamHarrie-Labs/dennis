@@ -7,7 +7,7 @@ export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const VERDICT_LABEL: Record<string, string> = { paid: "Kept it", partial: "Half credit", default: "Owes Dennis" };
-export const VERDICT_TINT: Record<string, string> = { paid: "mint", partial: "sand", default: "blush" };
+export const VERDICT_TINT: Record<string, string> = { paid: "lav", partial: "sand", default: "blush" };
 
 /* ---------------------------------------------------------------------------------------------
    Design plan. One dark aubergine "device" sits on a lavender desk. Everything inside it is
@@ -341,6 +341,18 @@ footer.fine{max-width:1180px;margin:22px auto 0;color:#5d506b;font-size:13px;tex
   .seg{padding:9px 13px;font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* One look everywhere: every pale card is the same sand card, calls are plain words (no coloured
+   pills, no dots), and the verdict colours collapse to the card ink. The only accent left is the
+   coral in the logo and the hero. */
+:root{--lav:#e4dbf3;--mint:#efe5cf;--blush:#f6d9cc;--paid:#2a2131;--partial:#2a2131;--default:#2a2131}
+.pill,.pos,.table .pill.soft,.pill.soft{display:inline;background:none!important;color:inherit!important;padding:0;border-radius:0;
+  font:600 12px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.pill i,.pos i{display:none}
+.tally{gap:6px 16px}
+.tally .pill+.pill::before{content:"";display:none}
+.mono{background:var(--shell)!important;color:var(--white)!important}
+.cites span{background:#2a21310f}
 `;
 
 export const ICON_ARROW = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>`;
@@ -377,7 +389,7 @@ export function layout(title: string, notch: string, body: string, user?: { name
     <a class="brand" href="/" aria-label="Dennis, home"><span class="logo" aria-hidden="true">dennis<i>.</i></span></a>
     <nav aria-label="Main">${user
       ? `<a href="/town">Your page</a><form method="post" action="/signout" class="inline"><button class="linkbtn" type="submit">Sign out</button></form>`
-      : `<a href="/#how">How it works</a><a class="navpill" href="/signin">Sign in</a>`}</nav>
+      : `<a href="/#night">How it works</a><a class="navpill" href="/signin">Sign in</a>`}</nav>
   </header>
   ${body}
 </div>
@@ -396,63 +408,6 @@ export function ago(iso: string): string {
   if (s < 3600) return `${Math.round(s / 60)}m ago`;
   if (s < 86400) return `${Math.round(s / 3600)}h ago`;
   return `${Math.round(s / 86400)}d ago`;
-}
-
-export function landing(error?: string, user?: { name: string } | null): string {
-  const notch = `<a class="seg on" href="/#summon">Anyone's GitHub</a><a class="seg" href="${user ? "/town" : "/signin"}">Your page</a>`;
-  const examples = ["torvalds", "sindresorhus", "gaearon"];
-  const line = config.dennisLine;
-  return layout("Dennis", notch, `
-  <section class="hero" id="summon">
-    <h1>Did they do the work?</h1>
-    <p>Type anyone's GitHub username. Uncle Dennis's family looks at their last seven days and argues about it, then Dennis tells them how they did.</p>
-    <form class="summon" method="post" action="/trial">
-      <label for="who" class="sr">GitHub username, or username/repo</label>
-      <input id="who" name="who" placeholder="GitHub username" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="140">
-      <button class="btn" type="submit">Ask Dennis</button>
-    </form>
-    ${error ? `<p class="flash" role="alert">${esc(error)}</p>` : ""}
-    <div class="try"><span>Try</span>${examples.map((e) => `<form method="post" action="/trial" class="inline"><input type="hidden" name="who" value="${esc(e)}"><button class="chip" type="submit">${esc(e)}</button></form>`).join("")}</div>
-    <p class="fineprint">These pages aren't listed anywhere. Only people with the link can see them.</p>
-    ${modeChip()}
-  </section>
-
-  <section class="sec split" id="town">
-    <div class="split-copy">
-      <div class="kicker">Your own promises</div>
-      <h2 class="h-lg">Promise Uncle Dennis something. He'll hold you to it.</h2>
-      <ul class="ticks">
-        <li><b>Promise anything you can prove.</b> Code you push to GitHub, or a photo or note you text him: the gym, pages read, a chapter written.</li>
-        <li><b>Your work is the collateral.</b> A copy goes in a vault on its own Fly.io Sprite. Keep your word and he saves the day. Miss it and he takes the day back.</li>
-        <li><b>Miss a day, owe him more.</b> Whatever you skip carries over with 20% on top, capped so it never gets hopeless.</li>
-        <li><b>Only the people you pick hear about it.</b> Your page is private. Friends join by texting Dennis a code, and can stop any time.</li>
-      </ul>
-    </div>
-    <div class="tcard sand signup">
-      <div class="tcard-body">
-        <div class="eyebrow">Start by text</div>
-        <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
-        ${line ? `<div class="line"><span id="line">${esc(line)}</span><button class="mini" type="button" data-copy="${esc(line)}">Copy</button></div>` : `<p class="muted">Dennis's iMessage number appears here once the line is connected.</p>`}
-        <p class="muted">He texts you back a link to your page. No password, and your number never shows up anywhere.</p>
-        <div class="btn-row">
-          <a class="btn dark" href="${user ? "/town" : "/signin"}">${user ? "Open your page" : "Sign in"}</a>
-          ${!user && config.demoControls ? `<form method="post" action="/demo" class="inline"><button class="btn ghost" type="submit">Try it without a phone</button></form>` : ""}
-        </div>
-      </div>
-      <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
-    </div>
-  </section>
-
-  <section class="sec" id="how">
-    <div class="sec-head"><h2>How it works</h2><span class="sub">Every night, for every promise</span></div>
-    <div class="steps">
-      <div class="step"><span class="n">1</span><h3>Dennis pulls the receipts</h3><p>Your commits from GitHub, or the photos and notes you sent him. Lockfiles, merges and whitespace changes don't count.</p></div>
-      <div class="step"><span class="n">2</span><h3>The family argues</h3><p>Aunt Hale is strict, Grandma Mercy is soft, and Cousin Ledger only trusts numbers. Everyone has their say and answers the others.</p></div>
-      <div class="step"><span class="n">3</span><h3>Dennis makes the call</h3><p>He checks it against the receipts first. Then your vault gets saved or rolled back, and anything you missed costs 20% extra.</p></div>
-      <div class="step"><span class="n">4</span><h3>Dennis texts you</h3><p>What he thinks, a bit of teasing and advice you can use, by iMessage to you and the friends you picked. Text him an excuse and the family will hear you out.</p></div>
-    </div>
-  </section>
-  <script>${COPY_JS}</script>`, user);
 }
 
 export const COPY_JS = `document.addEventListener("click", (e) => {

@@ -22,7 +22,7 @@ import { messagingEnabled, messagingLive, outboxFor, send, startMessaging } from
 import { describePhoto } from "./services/extras.js";
 import { casePage } from "./web/casePage.js";
 import { promisePage, signinPage, townPage } from "./web/town.js";
-import { landing } from "./web/views.js";
+import { landing } from "./web/landing.js";
 
 const app = new Hono();
 const COOKIE = "dennis_session";

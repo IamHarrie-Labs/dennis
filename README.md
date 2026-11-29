@@ -1,6 +1,6 @@
 # Dennis
 
-Make your Uncle Dennis a promise and put your work up as collateral. Every night the family argues over whether you kept it: Aunt Hale is strict, Grandma Mercy is soft, and Cousin Ledger only trusts numbers. Dennis makes the call, your vault gets saved or rolled back, and he texts you how you did, with some teasing and real advice.
+Make your Uncle Dennis a promise and put your work up as collateral. Every night the family argues over whether you kept it: Aunt Hale is strict, Grandma Mercy is soft, and Cousin Tim only trusts numbers. Dennis makes the call, your vault gets saved or rolled back, and he texts you how you did, with some teasing and real advice.
 
 Built for Fly.io Hacksgiving 2026. It runs on Fly.io Sprites and reaches every outside service through Sprites connectors.
 
@@ -50,7 +50,7 @@ The family runs on Claude Haiku, and Dennis makes the call and writes his messag
 |---|---|
 | Aunt Hale | Claude Haiku 5.5 |
 | Grandma Mercy | Claude Haiku 5.5 |
-| Cousin Ledger | Claude Haiku 5.5 |
+| Cousin Tim | Claude Haiku 5.5 |
 | Uncle Dennis | Claude Sonnet 5.5 |
 
 Each one is two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected too, but Ollama's API wants paid credit for every model, so nobody uses it yet.
