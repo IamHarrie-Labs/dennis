@@ -4,6 +4,10 @@
 // the project. Anyone else gets "Target not allowed for this project". This lets people add their own
 // number from the sign-in page, so they don't have to wait for someone to add them in Photon's dashboard.
 //
+// The shared plans use a pool of iMessage numbers, and Photon assigns each person to one line in the
+// pool. A person has to text the line they were assigned, or Photon replies that it doesn't know them.
+// So after joining, the page shows each person their own line.
+//
 // Photon's free plan allows 10 numbers and Pro allows 100. Once the list is full, people are pointed to
 // Telegram or the browser instead. A dedicated line (Photon's Business plan) has no list at all.
 
@@ -12,13 +16,14 @@ import { config } from "../config.js";
 const API = "https://spectrum.photon.codes";
 
 export type JoinResult =
-  | { ok: true; already: boolean }
+  | { ok: true; already: boolean; line: string }
   | { ok: false; reason: "off" | "full" | "busy" | "error" };
 
 const auth = () => "Basic " + Buffer.from(`${config.photon.projectId}:${config.photon.projectSecret}`).toString("base64");
 const usersPath = () => `/projects/${encodeURIComponent(config.photon.projectId)}/users/`;
 
-interface UsersPage { succeed: boolean; data: { users: Array<{ phoneNumber: string }>; total: number } }
+interface PhotonUser { phoneNumber: string; assignedPhoneNumber?: string | null }
+interface UsersPage { succeed: boolean; data: { users: PhotonUser[]; total: number } }
 
 async function listUsers(): Promise<UsersPage["data"]> {
   const res = await fetch(`${API}${usersPath()}?limit=200`, { headers: { Authorization: auth() } });
@@ -49,17 +54,24 @@ export async function joinGuestList(phone: string, who: string): Promise<JoinRes
   if (!allowed(who)) return { ok: false, reason: "busy" };
   try {
     const list = await listUsers();
-    if (list.users.some((u) => u.phoneNumber === phone)) return { ok: true, already: true };
+    const found = list.users.find((u) => u.phoneNumber === phone);
+    if (found) return { ok: true, already: true, line: found.assignedPhoneNumber || config.dennisLine };
     if (list.total >= config.photon.userLimit) return { ok: false, reason: "full" };
     const res = await fetch(`${API}${usersPath()}`, {
       method: "POST",
       headers: { Authorization: auth(), "Content-Type": "application/json" },
       body: JSON.stringify({ type: "shared", phoneNumber: phone }),
     });
-    if (res.ok) return { ok: true, already: false };
+    if (res.ok) {
+      const made = ((await res.json()) as { data?: PhotonUser }).data;
+      return { ok: true, already: false, line: made?.assignedPhoneNumber || config.dennisLine };
+    }
     const text = (await res.text()).slice(0, 300);
     if (/limit|maximum|quota|exceed/i.test(text)) return { ok: false, reason: "full" };
-    if (/exist|duplicate|already/i.test(text)) return { ok: true, already: true };
+    if (/exist|duplicate|already/i.test(text)) {
+      const again = (await listUsers()).users.find((u) => u.phoneNumber === phone);
+      return { ok: true, already: true, line: again?.assignedPhoneNumber || config.dennisLine };
+    }
     console.error(`[guestlist] Photon said ${res.status}: ${text.replace(/\+?\d{7,}/g, "<number>")}`);
     return { ok: false, reason: "error" };
   } catch (e) {

@@ -32,7 +32,7 @@ You have three ways in, depending on how much time you have.
 1. **See a real night (under a minute).** On the home page, press "See a real night". It replays an actual night: the receipts, the family arguing, Dennis's call and his voice note.
 2. **Make a promise in your browser (2 minutes).** Press "Try it without a phone". You get a private page that works like the real thing. Dennis's texts show up on the page instead of your phone, and the vault is pretend, so visitors can't use up the account's Sprites.
 3. **Message him on Telegram.** Open Dennis's bot (the sign-in page links to it) and press Start. He sends back a link to your page. From then on you can send proof, check what you owe and argue your excuses right in the chat. Anyone with Telegram can do this.
-4. **Text him on iMessage.** First put your number on his guest list from the sign-in page, then text `LOGIN` to his number.
+4. **Text him on iMessage.** First put your number on his guest list from the sign-in page. Photon's free plan shares a pool of numbers and gives each person one of them, so the page then shows the number you should text `LOGIN` to.
 
 > **Judges, about iMessage:** Dennis's iMessage line runs on Photon's free plan, and that plan only lets the line talk to **10 phone numbers**. People add themselves from the sign-in page until all 10 places are taken. If it says the list is full, that's the free-plan limit, not a bug. Telegram has no limit, and the browser version works the same way.
 

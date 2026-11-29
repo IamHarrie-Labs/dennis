@@ -20,7 +20,7 @@ function lineBlock(): string {
 
 // ---------------------------------------------------------------- sign in
 
-export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string; joined?: boolean; joinError?: string } = {}): string {
+export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string; joined?: string; joinError?: string } = {}): string {
   const notch = `<a class="seg" href="/">Make a promise</a><span class="seg on">Your page</span>`;
   const tg = telegramUsername();
   return layout("Sign in · Dennis", notch, `
@@ -41,7 +41,7 @@ export function signinPage(opts: { sent?: boolean; error?: string; devLink?: str
         <div class="eyebrow">On an iPhone</div>
         <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
         ${lineBlock()}
-        <p class="muted">Dennis's iMessage line only answers numbers on his guest list. Add yours below first, then text him. Your number is only used to talk to you.</p>
+        <p class="muted">Dennis's iMessage line only answers numbers on his guest list. Add yours below first, and the page will tell you which of his numbers to text. Your number is only used to talk to you.</p>
       </div>
       <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
     </div>
@@ -51,7 +51,7 @@ export function signinPage(opts: { sent?: boolean; error?: string; devLink?: str
         <input name="phone" inputmode="tel" autocomplete="tel" placeholder="+1 415 555 0123" required maxlength="24"></label>
       <button class="btn" type="submit">Put me on the guest list</button>
       <p class="muted on-dark" style="margin:0;font-size:13px">The list holds ${config.photon.userLimit} numbers on Photon's free plan. If it's full, use Telegram or try it in the browser.</p>
-      ${opts.joined ? `<p class="ok" role="status">You're on the list. Now text <b>LOGIN</b> to ${esc(config.dennisLine)}.</p>` : ""}
+      ${opts.joined ? `<div class="ok" role="status"><p style="margin:0 0 10px">You're on the list. Photon gave you your own line, so text <b>LOGIN</b> to this number (it might not be the one above):</p><div class="line"><span>${esc(opts.joined)}</span><button class="mini" type="button" data-copy="${esc(opts.joined)}">Copy</button></div></div>` : ""}
       ${opts.joinError ? `<p class="flash" role="alert">${esc(opts.joinError)}</p>` : ""}
     </form>` : ""}
     <form class="panel stack" method="post" action="/signin">

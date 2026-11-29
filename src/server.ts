@@ -92,7 +92,7 @@ app.post("/imessage/join", async (c) => {
   if (!phone || phone.includes("@")) return c.html(signinPage({ joinError: "Enter your iPhone number with its country code, like +14155550123." }), 400);
   const who = c.req.header("fly-client-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const r = await joinGuestList(phone, who);
-  if (r.ok) return c.html(signinPage({ joined: true }));
+  if (r.ok) return c.html(signinPage({ joined: r.line }));
   const why = {
     off: "iMessage isn't connected on this copy of Dennis.",
     full: `Dennis's iMessage guest list is full. Photon's free plan only lets his line talk to ${config.photon.userLimit} numbers. Message him on Telegram instead, or try it in this browser.`,
