@@ -1,10 +1,10 @@
-// The vault: each promise's collateral lives on its own Sprite, separate from the court,
-// so restoring the vault never rewinds the court's records.
+// The vault: each promise's work lives on its own Sprite, separate from Dennis's Sprite,
+// so rolling the vault back never touches Dennis's records.
 //
-//   paid    -> the vault takes a checkpoint; that day is kept
-//   default -> the vault is restored to the last paid checkpoint; the day is repossessed
+//   kept it     (paid)    -> the vault takes a checkpoint; that day is saved
+//   you owe me  (default) -> the vault is restored to the last good checkpoint; the day is taken back
 //
-// The debtor's real work is never touched. Only the vault copy is checkpointed and restored.
+// Your real work is never touched. Only the vault copy is checkpointed and restored.
 // Without access to the Sprites API (local development), the vault is simulated and says so.
 
 import { available, connectorFetch } from "../lib/connectors.js";

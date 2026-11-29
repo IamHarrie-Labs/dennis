@@ -3,7 +3,7 @@
 import type { Dossier, Position } from "./types.js";
 import { SAY } from "./judges.js";
 
-/** Splits citations into ones that exist and ones that are struck from the record. */
+/** Splits citations into ones that exist and ones that are thrown out because the receipt doesn't exist. */
 export function checkCites(cites: string[], d: Dossier): { kept: string[]; struck: string[] } {
   const ids = new Set(d.exhibits.map((e) => e.id));
   const norm = cites.map((c) => c.trim().toUpperCase().replace(/^\[|\]$/g, ""));

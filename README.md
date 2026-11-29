@@ -1,80 +1,171 @@
 # Dennis
 
-Make your Uncle Dennis a promise and put your work up as collateral. Every night the family argues over whether you kept it: Aunt Hale is strict, Grandma Mercy is soft, and Cousin Tim only trusts numbers. Dennis makes the call, your vault gets saved or rolled back, and he texts you how you did, with some teasing and real advice.
+Make your Uncle Dennis a promise. Run three times this week, read 20 pages a night, ship the landing page. Send him proof as you go. At 10 PM (or whatever hour you pick) his family sits down and argues over whether you kept your word, Dennis makes the call, and he sends you a text and a voice note with the verdict, some teasing and one piece of advice for tomorrow.
 
-Built for Fly.io Hacksgiving 2026. It runs on Fly.io Sprites and reaches every outside service through Sprites connectors.
+Built for Fly.io Hacksgiving 2026. Dennis lives on a Fly.io Sprite, and every promise gets a Sprite of its own.
 
-Live: https://dennis-b54qp.sprites.app
+**Live:** https://dennis-b54qp.sprites.app
 
-## Try it in a minute
+[![Watch the 68-second demo](media/demo-poster.jpg)](media/dennis-demo.mp4)
 
-Type any public GitHub username on the home page. You'll see Dennis pull up their last seven days of commits, the family argue about it, Dennis make the call, and his message to them, with a voice note. These pages aren't listed anywhere; only people with the link can see them.
+[Watch the demo (68 seconds, MP4)](media/dennis-demo.mp4)
 
-To make your own promises, text `LOGIN` to Dennis's iMessage number and he texts back a link to your page. No iPhone? Press "Try it without a phone". You get a private page in your browser that works the same way, with Dennis's texts shown on the page and a pretend vault, so visitors can't use up the account's Sprites.
+---
 
-## What happens every night
+## Contents
 
-1. Dennis pulls the receipts. For a GitHub promise, those are the day's commits, numbered E1, E2 and so on. Lockfiles, build output, merge commits and whitespace-only changes don't count. For a photo or note promise, they're what you sent him, and each photo gets a plain description.
-2. The family argues in three rounds: a first take, a comeback aimed at whoever they disagree with, and a final say. Each of them runs on a different model from a different lab.
-3. Dennis makes the call: kept it, half credit, or you owe me.
-4. Code checks the call against the receipts. A receipt ID that doesn't exist gets thrown out, and a call the numbers don't support is changed on the page, with the reason.
-5. Code does what the call says. Kept it: your vault Sprite takes a checkpoint and the day is saved. You owe me: the vault is rolled back to the last good checkpoint, so the day is taken back. Whatever you missed carries over with 20% extra, capped at three times the daily amount. With "done for you" switched on, Dennis also opens a draft pull request with the work you skipped.
-6. Dennis texts you how it went, with a bit of teasing about the work (never about you) and advice you can use tomorrow, plus a voice note. Friends you invited get a short version.
-7. If you have an excuse, text it to him. The family hears it, with your past excuses from Pinecone and a web fact-check from Apify. If they buy it, that day costs you nothing extra. You get one a week.
+- [Try it](#try-it)
+- [What you can promise](#what-you-can-promise)
+- [The family](#the-family)
+- [What happens at 10 PM](#what-happens-at-10-pm)
+- [How it's built](#how-its-built)
+- [Where things are in the code](#where-things-are-in-the-code)
+- [Running it yourself](#running-it-yourself)
+- [What's been tested](#whats-been-tested)
 
-## How it's kept sounding like a person
+---
 
-Every model gets the same house style, built from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) checklist: plain words, contractions, no courtroom or old-fashioned language, no puffed-up phrases like "a testament to", no tacked-on "-ing" clauses, no "it's not just X, it's Y", and no em dashes. Then `src/lib/humanize.ts` cleans every answer before anyone sees, hears or receives it. It straightens curly quotes, turns em dashes into commas, drops essay openers like "Moreover," and chatbot sign-offs, and swaps the worst offenders ("serves as", "showcasing", "delve into") for plain words.
+## Try it
 
-## Privacy
+You have three ways in, depending on how much time you have.
 
-Your page is private. Nights from your promises open only for you, or for someone you send the share link to. Friends join only by texting Dennis a code you give them, and stop by texting STOP. Phone numbers never appear on shared pages. There are no passwords: sign-in links come by iMessage, work once, and expire after 20 minutes.
+1. **See a real night (under a minute).** On the home page, press "See a real night". It replays an actual night: the receipts, the family arguing, Dennis's call and his voice note.
+2. **Make a promise in your browser (2 minutes).** Press "Try it without a phone". You get a private page that works like the real thing. Dennis's texts show up on the page instead of your phone, and the vault is pretend, so visitors can't use up the account's Sprites.
+3. **Text him.** Send `LOGIN` to Dennis's iMessage number and he texts back a link to your page. From then on you can send proof, check what you owe and argue your excuses by text.
 
-## What you can text Dennis
+There's also a shortcut for code: type any public GitHub username on the home page and the family argues about that person's last seven days of commits.
 
-| Text | What Dennis does |
+## What you can promise
+
+Anything you can prove. If it's code, Dennis reads your commits himself. For everything else you text him a photo or a note, and he counts it.
+
+| You promise | You send |
 |---|---|
-| `LOGIN` | Sends a sign-in link. The first text sets you up. |
-| `STATUS` | Tells you what you owe him today |
-| A photo, or `DONE <what you did>` | Counts it as proof for today |
-| `EXCUSE <why>`, or any reply after a bad day | Runs your excuse past the family |
-| `JOIN <code>` | Starts updates about a friend |
-| `STOP` | Stops all updates about other people |
-| `CALL ME <name>` | Sets the name Dennis uses |
+| Ship 100 lines a day | Nothing, he reads your commits |
+| Gym four times a week | A gym photo |
+| Read 20 pages a night | A photo of the page |
+| Write 500 words of my thesis | Your word count |
+| Practice guitar for 30 minutes | A note or a photo |
+| Apply to two jobs a day | A screenshot |
 
-## Which models are at the table
+Each photo gets a short plain description from Claude, so the family can talk about what's actually in it.
 
-The family runs on Claude Haiku, and Dennis makes the call and writes his message on Claude Sonnet, all through the Anthropic connector. The family started on free models through the OpenRouter connector (NVIDIA Nemotron, Particle and Baidu ERNIE), but the companies hosting those free models kept turning requests away when they got busy, and one comeback took 39 seconds. On Haiku a whole night costs about a cent, and Dennis texts you about 20 seconds after it starts.
+## The family
 
-| Who | Model |
-|---|---|
-| Aunt Hale | Claude Haiku 5.5 |
-| Grandma Mercy | Claude Haiku 5.5 |
-| Cousin Tim | Claude Haiku 5.5 |
-| Uncle Dennis | Claude Sonnet 5.5 |
+Four people, and they don't agree on much. That's the point. If one model judged you it would agree with itself; three people with different temperaments argue, answer each other by name and sometimes change their minds.
 
-Each one is two settings, for example `JUDGE_HALE_PROVIDER=openrouter` and `JUDGE_HALE_MODEL=nvidia/nemotron-3.5-super-vl:free`. The providers are `anthropic`, `ollama`, `openrouter`, `openai` and `typesafe`. The Ollama connector is connected too, but Ollama's API wants paid credit for every model, so nobody uses it yet.
-
-Free models get rate-limited and sometimes send back junk. A model that fails is retried once, and if it fails again that answer comes from a script and the page labels it "demo". The same happens to a one-word "first take". Dennis's headline always comes from the call itself, and a teasing or advice line that comes back empty or garbled is replaced from the script.
-
-## Services
-
-| Service | What it does here | How it's reached |
+| Who | How they see it | Model |
 |---|---|---|
-| Fly.io Sprites | Dennis runs on one Sprite. Each promise's vault is its own Sprite, saved with checkpoints and rolled back with restores. | Sprites API |
-| GitHub | The receipts, and the "done for you" pull requests | Sprites connector |
-| Anthropic | Uncle Dennis (Sonnet), the family (Haiku), and descriptions of photo proofs | Sprites connector |
-| OpenRouter | Connected, ready to put any family member on another lab's model | Sprites connector |
-| Pinecone | Remembers past excuses. The index sets itself up with built-in text search. | Sprites connector |
+| Aunt Hale | Strict. Assumes you're stalling until the proof says otherwise. | Claude Haiku |
+| Grandma Mercy | Soft. Looks for honest effort and real reasons. | Claude Haiku |
+| Cousin Tim | Only trusts numbers. | Claude Haiku |
+| Uncle Dennis | Listens to all three, makes the call and writes to you. | Claude Sonnet |
+
+The family started on free models from three different labs through OpenRouter. The companies hosting those free models kept turning requests away when they got busy, and one reply took 39 seconds. On Haiku a whole night costs about a cent and Dennis texts you about 20 seconds after it starts. Each person is still two settings (`JUDGE_HALE_PROVIDER`, `JUDGE_HALE_MODEL`), so you can put anyone on another model.
+
+## What happens at 10 PM
+
+<p align="center"><img src="media/diagrams/night.png" alt="One night: proof during the day, the family argues at 10 PM, Dennis makes the call, code checks it, the vault is saved or rolled back, and Dennis sends a text and voice note" width="520"></p>
+
+Step by step:
+
+1. **Receipts.** Dennis gathers what you sent that day, or your commits for a code promise, and numbers each one. For code, lockfiles, build output, merge commits and whitespace-only changes don't count.
+2. **The argument.** Three rounds: a first take, a comeback aimed at whoever they disagree with, and a final say.
+3. **The call.** Dennis picks one of three: kept it, half credit, or you owe me.
+4. **The check.** Code, not a model, checks the call. A family member who cites a receipt that doesn't exist gets that line thrown out. If the call doesn't match the numbers (say, "kept it" with zero receipts), it's corrected on the page with the reason shown.
+5. **The vault.** A kept day becomes a checkpoint on your vault Sprite. A missed day rolls the vault back to the last good checkpoint, and what you skipped carries over with 20% extra, capped at three times the daily amount.
+6. **The message.** Dennis texts you how it went, teases the work (never you), and gives you one thing to try tomorrow, with a voice note. Friends you invited get a short version.
+7. **Excuses.** Reply with one and the family hears it. They see your past excuses (from Pinecone) and a quick web fact-check (from Apify). If they buy it, the day costs nothing extra. You get one a week.
+
+<p align="center"><img src="media/diagrams/vault.png" alt="The vault: collateral locked, then each day is saved with a checkpoint or rolled back to the last good day" width="720"></p>
+
+## How it's built
+
+<p align="center"><img src="media/diagrams/architecture.png" alt="How it's built: phone and browser reach the Node server on Dennis's Sprite, which manages one vault Sprite per promise and reaches Anthropic, Fish Audio, GitHub, Pinecone and Apify through Sprites connectors" width="100%"></p>
+
+A few things worth knowing:
+
+- **No API keys on the Sprite.** Every outside service goes through a Sprites connector: the server calls `https://api.sprites.dev/v1/gateway/<service>/...`, Fly recognises which Sprite is calling and attaches the stored key. The one exception is Photon (iMessage), which uses its own SDK and a project secret kept in the Sprite's private service settings.
+- **One Sprite per promise.** Your proof and work are copied into a vault Sprite of its own. Saving a day is a Sprites checkpoint and taking it back is a restore. Because the vault is separate, rolling it back never touches Dennis's own records.
+- **Staying awake.** Sprites pause when idle, which would stop the 10 PM clock. The server holds a Sprites task open and renews it every minute, and a GitHub Action pings the site every five minutes as a backup.
+- **Live nights.** The case page streams each line of the argument as it arrives, using server-sent events.
+- **Sounding like a person.** Every model gets the same house style, built from Wikipedia's ["Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) checklist: plain words, contractions, no courtroom or old-fashioned language, no em dashes. Then [src/lib/humanize.ts](src/lib/humanize.ts) cleans every reply before anyone reads or hears it. It straightens curly quotes, turns em dashes into commas, drops openers like "Moreover," and swaps phrases like "serves as" and "delve into" for plain ones.
+- **When a model fails.** It's retried once. If it fails again, that line comes from a script and the page labels it "demo". Nothing scripted is ever shown as real.
+
+### Services
+
+| Service | What it does | How it's reached |
+|---|---|---|
+| Fly.io Sprites | Runs Dennis. Holds each promise's vault, with checkpoints and restores. | Sprites API |
+| Anthropic | The family (Haiku), Dennis (Sonnet), photo descriptions | Sprites connector |
+| Fish Audio | Dennis's voice note every night | Sprites Custom API connector |
+| GitHub | Commits for code promises, and "done for you" draft pull requests | Sprites connector |
+| Pinecone | Remembers your past excuses | Sprites connector |
 | Apify | Fact-checks excuses with a web search | Sprites connector |
-| Fish Audio | Dennis's voice note on every night (free model) | Sprites Custom API connector |
+| OpenRouter | Connected, ready to move anyone onto another lab's model | Sprites connector |
 | Photon | Dennis's iMessage number | Project ID and secret |
 
-Every service goes through a Sprites connector except Photon, which sends messages through its own SDK and needs a project secret. That secret lives in the Sprite's private service settings, never in the code. Without a voice service, a "Hear Dennis" button reads his message with the browser's own voice.
+### Privacy
 
-## Running it
+Your page is private. Your nights open only for you or for someone you send the share link to. Friends join only by texting Dennis a code you give them, and leave by texting `STOP`. Phone numbers never appear on shared pages. There are no passwords: sign-in links come by iMessage, work once and expire after 20 minutes.
 
-On your computer, with no keys, the family reads from a script built on the real GitHub data, and the page says so:
+### What you can text Dennis
+
+| Text | What happens |
+|---|---|
+| `LOGIN` | He sends a sign-in link. Your first text sets you up. |
+| `STATUS` | He tells you what you owe today. |
+| A photo, or `DONE <what you did>` | Counts as proof for today. |
+| `EXCUSE <why>`, or any reply after a bad day | The family hears your excuse. |
+| `JOIN <code>` | You start getting updates about a friend. |
+| `STOP` | Stops all updates about other people. |
+| `CALL ME <name>` | Sets the name Dennis uses for you. |
+
+## Where things are in the code
+
+Dennis started life as a courtroom ("the debtors' court"), and some file and variable names still use those words. Here's what they mean now.
+
+| In the code | What it is |
+|---|---|
+| judge, `hale` / `mercy` / `ledger` | Aunt Hale, Grandma Mercy, Cousin Tim |
+| chief justice, ruling | Uncle Dennis making the call |
+| crier, proclamation | Dennis's message to you |
+| bailiff, dossier, exhibit | Gathering the receipts and numbering them E1, E2... |
+| trial, session, case | One night |
+| hearing | An excuse being heard |
+| loan, debtor | A promise, and the person who made it |
+| paid / partial / default | Kept it / half credit / you owe me |
+| repossess | Roll the vault back |
+| hired pen | "Done for you" draft pull requests |
+
+```
+src/
+  server.ts            Routes, sign-in, the live stream, the keep-awake hold
+  config.ts            Settings from the environment
+  court/               One night, start to finish
+    bailiff.ts           Collects and numbers the receipts (no AI here)
+    judges.ts            The family: who they are and the house style
+    trial.ts             The three rounds and Dennis's call
+    guardrails.ts        Code checks on every vote and call
+    crier.ts             Dennis's message to you
+    hearing.ts           Excuses
+  loans/               Promises
+    promises.ts          Promises, the daily ledger, the 10 PM clock
+    terms.ts             The arithmetic: credit, 20% extra, the cap
+    vault.ts             Vault Sprites: checkpoint and roll back
+    pen.ts               "Done for you" pull requests
+  messaging/           iMessage through Photon, and the text commands
+  services/extras.ts   Voice notes, photo descriptions, fact-checks, excuse memory
+  lib/                 Connectors, database, model calls, humanize, timezones
+  web/                 The pages: home, your page, a promise, a night
+test/                  20 tests
+scripts/               Sprite setup, and an offline mode with iMessage switched off
+media/                 The demo video
+```
+
+## Running it yourself
+
+On your own computer, with no keys at all, the family reads from a script and the page says so.
 
 ```powershell
 npm install
@@ -83,7 +174,7 @@ npm install
 npm run dev
 ```
 
-With iMessage switched off, which is safe for testing sign-in and promises:
+To try sign-in and promises safely, run it with iMessage switched off:
 
 ```powershell
 npx tsx scripts/offline.ts
@@ -91,45 +182,40 @@ npx tsx scripts/offline.ts
 
 On a Sprite:
 
-1. Create the Sprite and open a console on it:
+1. Create the Sprite and open a console on it.
    ```powershell
    sprite create dennis
    ```
    ```powershell
    sprite console -s dennis
    ```
-2. Run `scripts/setup-sprite.sh <your repo URL>` inside the Sprite. The first run creates `~/dennis.env`. Fill it in and run the script again.
-3. Make the site public:
+2. Inside the Sprite, run `scripts/setup-sprite.sh <your repo URL>`. The first run creates `~/dennis.env`. Fill it in (see [.env.example](.env.example)) and run the script again.
+3. Make the site public.
    ```powershell
    sprite config update -s dennis --url-auth public
    ```
-4. In the Fly.io dashboard, under Sprites → Connectors, connect GitHub and Anthropic, and give the Sprite access to each one. OpenRouter, Pinecone, Apify and a Custom API connector named "fishaudio" are optional. Anyone whose connector is missing reads from the script, labelled "demo".
-5. Set each family member's provider and model in `~/dennis.env` and run the setup script again.
+4. In the Fly.io dashboard, under Sprites, then Connectors, connect Anthropic and give the Sprite access. GitHub, Pinecone, Apify, OpenRouter and a Custom API connector named `fishaudio` are optional. Anything missing falls back to a script, labelled "demo".
 
-## Tests
+Run the tests with:
 
 ```powershell
 npm test
 ```
 
-There are 20 tests. They cover the receipt checks, the commit measurements, the 20% arithmetic, timezone day boundaries, text commands, a full scripted night, the cleanup of Dennis's message, demo pages and the machine-writing filter.
+They cover the receipt checks, the commit measurements, the 20% arithmetic, timezone day boundaries, text commands, a full scripted night, the cleanup of Dennis's message, demo pages and the writing filter.
 
-## What's been checked, and what hasn't
+## What's been tested
 
-Checked on the live Sprite:
-- Full nights with live models on real GitHub data, all through Sprites connectors, with no scripted answers. Dennis's message is ready about 20 seconds after a night starts, and the voice note about 25 seconds after that.
-- Real vault Sprites: created with the repo cloned in, saved with a checkpoint on a good day, and rolled back on a bad one. A file added after the first checkpoint was gone after the rollback.
-- Excuses with live models: the family voted, Dennis decided, code marked the day excused, and the excuse went into Pinecone for next time.
-- Fact-checked excuses: Apify searched the web, and Dennis used the result to overrule a family that had voted to believe a half-true excuse about a Cloudflare outage.
-- Dennis's voice note from Fish Audio, playing on the page.
-- A real promise on this repo: a vault Sprite was created with the repo cloned in (checkpoint "Collateral locked"), and when Dennis called the day "kept it", a second checkpoint ("Paid Sat 28 Nov") saved it.
-- "Done for you": on a missed day Dennis opened a draft pull request on a private test repo, with the work drafted on its own branch.
-- Demo pages: promises, checks and Dennis's messages, with a pretend vault.
-- The server connects to Photon and reconnects when the connection drops.
+On the live Sprite, with real models and nothing scripted:
 
-Checked locally with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser; and private pages return "not found" without the owner's session or share link.
+- Full nights through Sprites connectors. Dennis's message is ready about 20 seconds after a night starts, and the voice note about 25 seconds after that.
+- Real vault Sprites: created, saved with a checkpoint on a kept day and rolled back on a missed one. A file added after the first checkpoint was gone after the rollback.
+- Excuses: the family voted, Dennis decided, the day was marked excused and the excuse went into Pinecone for next time.
+- A fact-checked excuse: Apify searched the web, and Dennis used the result to overrule a family that had believed a half-true excuse about a Cloudflare outage.
+- "Done for you": on a missed code day, Dennis opened a draft pull request on a private test repo.
+- Demo pages, with Dennis's texts on the page and a pretend vault.
+- The server stays connected to Photon and reconnects when the connection drops.
 
-Not checked yet:
-- A full iMessage round trip. The server is connected to Photon, but Photon's free shared line only delivers to numbers enrolled in the project, and the test phone was enrolled by email. A text to it came back with "Target not allowed for this project".
+Locally, with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser. Private pages return "not found" without the owner's session or share link.
 
-Every scripted ("demo") answer is labelled on the page.
+Not tested yet: a full iMessage round trip from a stranger's phone. Photon's free shared line only delivers to numbers enrolled in the project, so a text to an unenrolled phone came back with "Target not allowed for this project".

@@ -42,7 +42,7 @@ export interface Metrics {
 export interface ProofItem { at: string; kind: "photo" | "note"; text: string }
 
 export interface Dossier {
-  /** github: commits are the evidence. proof: photos and notes the debtor texted in. */
+  /** github: commits are the evidence. proof: photos and notes you texted in. */
   kind?: "github" | "proof" | "plea";
   proof?: { count: number; required: number; items: ProofItem[] };
   defendant: { login: string; name: string | null; avatarUrl: string; profileUrl: string };

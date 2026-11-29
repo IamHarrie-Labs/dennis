@@ -1,5 +1,5 @@
-// Optional powers: Dennis's voice, the clerk's eyes, the fact-checker, and the court's memory.
-// Each one checks it can reach its service, and the court carries on without it if not.
+// Optional extras: Dennis's voice notes, photo descriptions, excuse fact-checks, and a memory of past excuses.
+// Each one checks it can reach its service first, and the night carries on without it if not.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,7 +10,7 @@ import { db } from "../lib/db.js";
 
 const DATA = join(config.dbPath, "..");
 
-// ---------------------------------------------------------------- Dennis's voice (ElevenLabs)
+// ---------------------------------------------------------------- Dennis's voice (Fish Audio, then ElevenLabs)
 
 /** Reads the proclamation aloud. Returns the saved mp3 path, or null if no voice service is connected.
  *  Fish Audio is used when its connector is connected, then ElevenLabs. */
@@ -110,7 +110,7 @@ export async function factCheck(claim: string): Promise<string | null> {
   ).join(" | ");
 }
 
-// ---------------------------------------------------------------- the court's memory (Pinecone, or local)
+// ---------------------------------------------------------------- memory of past excuses (Pinecone, or local)
 
 export interface Precedent { text: string; ruling: string; day: string }
 
@@ -157,7 +157,7 @@ export async function remember(userId: string, id: string, p: Precedent): Promis
   if (!res.ok) console.error(`[memory] Pinecone upsert ${res.status}`);
 }
 
-/** Finds the most similar past excuses for this debtor. */
+/** Finds this person's past excuses that are most like the new one. */
 export async function precedents(userId: string, excuse: string, exceptId: string): Promise<{ items: Precedent[]; source: string }> {
   if (await pineconeReady()) {
     try {

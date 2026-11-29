@@ -1,4 +1,4 @@
-// Excuse hearings. The debtor texts an excuse after a bad day; the bench hears it.
+// Excuses. After a bad day you text Dennis an excuse, and the family hears it.
 // An accepted excuse turns the day into "excused": the interest is waived. One per week.
 
 import { config } from "../config.js";

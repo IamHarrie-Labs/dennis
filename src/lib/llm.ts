@@ -1,5 +1,5 @@
 // Ask a model for a structured answer, whichever provider serves it.
-// Every answer is validated against a Zod schema before the court uses it.
+// Every answer is validated against a Zod schema before anything uses it.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -35,7 +35,7 @@ export async function ask<S extends z.ZodType>(o: AskOptions<S>): Promise<AskRes
     : o.provider === "ollama" ? askOllama(o)
     : askOpenAICompatible(o);
   // Free and shared models get rate-limited or return malformed JSON now and then.
-  // Try twice; if the model still fails, the court reads from the script and the page labels it "demo".
+  // Try twice; if the model still fails, that line comes from a script and the page labels it "demo".
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       // Every answer is cleaned of machine-writing tells before anyone sees it (lib/humanize.ts).

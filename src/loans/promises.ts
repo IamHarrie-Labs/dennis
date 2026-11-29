@@ -65,7 +65,7 @@ export async function createPromise(user: User, p: NewPromise): Promise<Promise_
 export const unitWord = (p: Promise_, n: number) => p.unit === "lines" ? (n === 1 ? "line" : "lines") : (n === 1 ? "proof" : "proofs");
 const hourLabel = (h: number) => `${((h + 11) % 12) + 1}${h < 12 ? "am" : "pm"}`;
 
-/** When the court sits for a given day. */
+/** When the family sits down for a given day (10 PM by default). */
 export const deadlineOf = (p: Promise_, day: string) => localTime(day, p.deadline_hour, p.tz);
 
 // ---------------------------------------------------------------- holding court

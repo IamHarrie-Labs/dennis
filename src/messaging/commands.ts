@@ -83,7 +83,7 @@ export async function handleInbound(m: Inbound, reply: (body: string) => Promise
     return;
   }
 
-  // Everything else belongs to debtors. Texting Dennis is how you sign up.
+  // Everything else is for people with promises. Texting Dennis is how you sign up.
   const { user, created } = existing ? { user: existing, created: false } : findOrCreateUser(m.from);
   if (created) {
     await reply(`Hey, it's your Uncle Dennis. Make me a promise and I'll check every night that you kept it. The family will have opinions, trust me.\n\nWhat should I call you? Reply "call me" and your first name.\n\n${loginText(user.id)}`);

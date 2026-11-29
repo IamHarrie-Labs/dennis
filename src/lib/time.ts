@@ -1,4 +1,4 @@
-// Days belong to the debtor's own timezone. A promise's "day" is a local calendar date.
+// Days follow your own timezone. A promise's "day" is a local calendar date.
 
 const fmt = new Map<string, Intl.DateTimeFormat>();
 function parts(date: Date, tz: string) {

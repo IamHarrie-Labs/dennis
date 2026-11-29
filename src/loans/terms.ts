@@ -1,10 +1,10 @@
-// The shark's arithmetic. Pure functions, so every number on the ledger can be tested.
+// Dennis's arithmetic: credit, the 20% extra and the cap. Pure functions, so every number on the ledger can be tested.
 
 import type { Position } from "../court/types.js";
 
 export type DayVerdict = Position | "excused";
 
-/** Units the court credits for a day, given the ruling and what the evidence showed. */
+/** Units credited for a day, given the ruling and what the evidence showed. */
 export function creditedUnits(verdict: DayVerdict, owed: number, evidenceUnits: number): number {
   if (verdict === "paid") return owed;
   if (verdict === "default" || verdict === "excused") return 0;

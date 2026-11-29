@@ -49,7 +49,7 @@ export const config = {
   /** Demo controls (hold court now, advance a day). On by default so judges can try it. */
   demoControls: env("DEMO_CONTROLS", "on") !== "off",
   models: {
-    // Every role names a provider and a model, so the court runs on whichever connectors are connected.
+    // Every role names a provider and a model, so Dennis runs on whichever connectors are connected.
     haleProvider: env("JUDGE_HALE_PROVIDER", "anthropic") as Provider,
     hale: env("JUDGE_HALE_MODEL", "claude-opus-5-5"),
     mercyProvider: env("JUDGE_MERCY_PROVIDER", "ollama") as Provider,

@@ -105,7 +105,9 @@ button.vn{appearance:none;border:0;background:none;color:inherit;font:inherit;cu
 .ticker:hover .ticker-row{animation-play-state:paused}
 .pcard{width:280px;flex:none}
 .pcard .card-in{min-height:200px}
-.pcard .r{margin-top:auto}
+.pcard .r{margin-top:auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px}
+.pcard .r span{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--card-ink-2)}
+.pcard .r b{white-space:normal;text-align:left;font-size:16px}
 @keyframes slide{to{transform:translateX(calc(-50% - 9px))}}
 
 /* Family */
@@ -154,7 +156,7 @@ button.vn{appearance:none;border:0;background:none;color:inherit;font:inherit;cu
   .st{min-height:0;opacity:1;padding:28px 0}.st .card{display:block}.sprites{grid-template-columns:1fr}.final .card-in{grid-template-columns:1fr}}
 @media (max-width:900px){.stack{display:none}.stage{height:auto}.phone{position:relative;left:auto;transform:none;margin:0 auto}}
 @media (max-width:640px){.stage{margin-top:40px}.phone{width:min(290px,100%);height:580px}.fam{grid-template-columns:1fr}.lh{padding-top:40px}
-  .ticker{margin:0 -16px}.pcard{width:250px}.L-head{margin-bottom:28px}.card-in{padding:22px}.r{padding:11px 14px}
+  .ticker{margin:0 -16px}.pcard{width:270px}.L-head{margin-bottom:28px}.card-in{padding:22px}.r{padding:11px 14px}
   .lh-cta .btn,.lh-cta form{width:100%}.lh-cta .btn{justify-content:center}.gh .summon{border-radius:24px}}
 @media (prefers-reduced-motion:reduce){.ticker-row{animation:none;flex-wrap:wrap;width:auto}.stack{animation:none}.js [data-reveal]{opacity:1;transform:none}.w>span{transform:none;transition:none}}
 `;
@@ -180,10 +182,10 @@ const PROMISES = [
   ["Ship 100 lines a day", "Your commits"],
   ["Gym four times a week", "A gym photo"],
   ["Read 20 pages a night", "A photo of the page"],
-  ["Write 500 words of my thesis", "A note with the count"],
+  ["Write 500 words of my thesis", "Your word count"],
   ["Practice guitar for 30 minutes", "A note or a photo"],
   ["Apply to two jobs a day", "A screenshot"],
-  ["Finish the Spanish lesson", "The streak screenshot"],
+  ["Finish the Spanish lesson", "Your app streak"],
   ["Cook instead of ordering in", "A photo of the plate"],
 ];
 

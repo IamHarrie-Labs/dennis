@@ -248,7 +248,7 @@ app.get("/case/:id", (c) => {
   return c.html(casePage(row, { user: userView(currentUser(c)), owner: a.owner, shareToken: a.share }));
 });
 
-// Replays every stored event, then streams new ones live until the court adjourns.
+// Replays every stored event, then streams new ones live until the night is over.
 app.get("/case/:id/events", (c) => {
   const id = c.req.param("id");
   const row = getCase(id);
