@@ -223,6 +223,7 @@ button.corner{border:0;cursor:pointer}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn-row form{margin:0}
 .tcard .big-line{padding-right:52px}
+.ok .line{font-size:16px;overflow-wrap:normal;white-space:nowrap}.ok .line .mini{flex:none}.ok .btn{text-align:center;justify-content:center}
 a.mini{text-decoration:none;display:inline-block}
 .mini{appearance:none;border:0;cursor:pointer;background:var(--shell);color:var(--white);font:600 12px/1 var(--body);padding:8px 12px;border-radius:var(--r-pill)}
 .panel .mini{background:var(--on-shell);color:var(--shell)}
