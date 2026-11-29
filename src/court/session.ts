@@ -27,7 +27,7 @@ export function openCourt(login: string, repo?: string): string {
       const last = caseEvents(id).map((r) => r.event).reverse().find((ev) => ev.type === "proclamation");
       if (last && last.type === "proclamation") {
         emit({ type: "status", text: "Uncle Dennis is recording a voice note." });
-        const audio = await speak(id, `${last.proclamation.proclamation} ${last.proclamation.roast[0] ?? ""}`).catch((err) => { console.error("[voice]", err); return null; });
+        const audio = await speak(id, `${last.proclamation.proclamation} ${last.proclamation.roast[0] ?? ""} ${last.proclamation.pepTalk ?? ""}`).catch((err) => { console.error("[voice]", err); return null; });
         if (audio) emit({ type: "audio", file: audio });
       }
     } catch (e) {

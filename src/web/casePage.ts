@@ -202,9 +202,10 @@ const CLIENT_JS = String.raw`
           '<p class="text">' + esc(p.proclamation) + '</p><div id="audio-slot" class="audio-slot"></div>' +
           '<div class="cols"><div class="col"><div class="eyebrow">Just saying</div><ul>' + p.roast.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div>' +
           '<div class="col"><div class="eyebrow">My advice</div><ul>' + p.advice.map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul></div></div>' +
+          (p.pepTalk ? '<div class="pep"><div class="eyebrow">Before you go</div><p>' + esc(p.pepTalk) + '</p></div>' : '') +
           '<div class="sig">Uncle Dennis</div></div><span class="corner dark" aria-hidden="true">D</span></div>';
         show("proclamation-section");
-        spoken = [p.headline + ".", p.proclamation, p.roast[0] || ""].join(" ");
+        spoken = [p.headline + ".", p.proclamation, p.roast[0] || "", p.pepTalk || ""].join(" ");
         placeAudio();
         break;
       }

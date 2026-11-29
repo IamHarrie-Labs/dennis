@@ -92,6 +92,7 @@ export const ProclamationSchema = z.object({
   proclamation: z.string().describe("Your message to them, 40-80 words, the way you'd text family. Start with their name or something like \"Alright, kid.\""),
   roast: z.array(z.string()).describe("2 or 3 lines teasing the work and the receipts, never who they are."),
   advice: z.array(z.string()).describe("2 or 3 specific things they could do tomorrow, based on the receipts."),
+  pepTalk: z.string().describe("Your last words to fire them up for tomorrow, 15-35 words. You're in their corner now, like an uncle in the gym before a fight: loud, warm, a bit of swagger. Point at tomorrow's task and tonight's numbers. Talk to them, not about them."),
 });
 export type Proclamation = z.infer<typeof ProclamationSchema>;
 

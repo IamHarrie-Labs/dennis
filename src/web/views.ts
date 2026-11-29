@@ -182,6 +182,9 @@ button.corner{border:0;cursor:pointer}
 .procl .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
 .procl .col{background:#2a21310d;border-radius:20px;padding:16px 18px}
 .procl ul{margin:10px 0 0;padding-left:18px;display:grid;gap:8px}
+.procl .pep{margin-top:14px;background:#2a2131;color:#f6f2fb;border-radius:20px;padding:18px 20px}
+.procl .pep .eyebrow{color:#ff9d8a}
+.procl .pep p{margin:8px 0 0;font:600 clamp(17px,2.2vw,21px)/1.4 var(--display);letter-spacing:-.01em;text-wrap:pretty}
 .procl .sig{margin-top:18px;font:600 13px var(--display);color:var(--card-ink-2)}
 .error{color:#ffb3b3;font-size:14px;margin:6px 0}
 .skeleton{background:var(--panel);border-radius:var(--r-card);padding:28px;display:flex;align-items:center;gap:14px;color:var(--on-shell-2);border:1px solid var(--panel-line)}
