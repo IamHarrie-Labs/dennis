@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { request } from "node:http";
 import { serve } from "@hono/node-server";
 import { Hono, type Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
@@ -295,3 +296,24 @@ serve({ fetch: app.fetch, port: config.port }, (info) => {
 });
 startMessaging(handleInbound);
 startClock();
+stayAwake();
+
+/** Sprites pause after about 30 idle seconds, which freezes the nightly clock and makes the first
+ *  visitor after a nap wait (or see a 502). A Sprites "task" holds the Sprite awake while it lives,
+ *  so Dennis keeps a 5-minute task and renews it every minute. If Dennis stops, the task runs out on
+ *  its own and the Sprite is free to pause again. Docs: docs.fly.io/sprites/keeping-sprites-running */
+function stayAwake(): void {
+  if (!IN_SPRITE || !existsSync("/.sprite/api.sock")) return;
+  const renew = () => {
+    const body = JSON.stringify({ expire: "5m" });
+    const req = request({ socketPath: "/.sprite/api.sock", host: "sprite", method: "PUT", path: "/v1/tasks/dennis-awake",
+      headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } }, (res) => {
+      res.resume();
+      if (res.statusCode !== 200 && res.statusCode !== 201) console.warn(`[awake] task renew returned ${res.statusCode}`);
+    });
+    req.on("error", (e) => console.warn(`[awake] task renew failed: ${e.message}`));
+    req.end(body);
+  };
+  renew();
+  setInterval(renew, 60_000);
+}
