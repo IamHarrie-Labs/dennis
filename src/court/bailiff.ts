@@ -158,8 +158,8 @@ function buildExhibits(d: Dossier, inspected: GhCommit[], truncated: boolean): E
 
   add("The deal",
     t.windowDays === 1
-      ? `They promised ${t.label}: at least ${t.minQualifyingLines} lines of real changes on this day.`
-      : `They promised ${t.label}: work on at least ${t.minActiveDays} of the last ${t.windowDays} days and at least ${t.minQualifyingLines} lines of real changes.`);
+      ? `They promised ${t.label}: at least ${t.minQualifyingLines} lines that count on this day.`
+      : `They promised ${t.label}: work on at least ${t.minActiveDays} of the last ${t.windowDays} days and at least ${t.minQualifyingLines} lines that count.`);
 
   add("The commits",
     m.commits === 0
@@ -167,8 +167,8 @@ function buildExhibits(d: Dossier, inspected: GhCommit[], truncated: boolean): E
       : `${m.commits} commit${m.commits === 1 ? "" : "s"} by ${d.defendant.login} on ${m.activeDays} different day${m.activeDays === 1 ? "" : "s"} ` +
         `(${m.activeDayList.join(", ")}). Needed: ${t.minActiveDays} days.`);
 
-  add("Lines of real work",
-    `${m.qualifyingLines} lines of real work, out of ${m.rawLines} lines changed in total. ` +
+  add("Lines that count",
+    `${m.qualifyingLines} lines that count, out of ${m.rawLines} lines changed in total. ` +
     `${m.excludedFiles} file change${m.excludedFiles === 1 ? " was" : "s were"} lockfiles, build output or binaries, so they don't count. Needed: ${t.minQualifyingLines}.` +
     (truncated ? ` Only the first ${inspected.length} commits were looked at closely.` : ""));
 

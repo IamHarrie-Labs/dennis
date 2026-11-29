@@ -42,7 +42,7 @@ export function clampVerdict(v: Position, d: Dossier): { verdict: Position; over
   }
   const why =
     v === "paid"
-      ? `That can't be "kept it": the receipts show ${m.activeDays} days of work and ${m.qualifyingLines} real lines, and the deal was ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines.`
-      : `That can't be "owes Dennis": the receipts show the deal was met (${m.activeDays} days of work, ${m.qualifyingLines} real lines).`;
+      ? `That can't be "kept it": the receipts show ${m.activeDays} days of work and ${m.qualifyingLines} lines that count, and the deal was ${d.terms.minActiveDays} days and ${d.terms.minQualifyingLines} lines.`
+      : `That can't be "owes Dennis": the receipts show the deal was met (${m.activeDays} days of work, ${m.qualifyingLines} lines that count).`;
   return { verdict: nearest, overridden: `${why} Changed to "${SAY[nearest]}".` };
 }

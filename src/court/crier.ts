@@ -1,9 +1,10 @@
 // Uncle Dennis tells you how it went. The family has argued and Dennis has made the call;
-// this is the message he sends you: what happened, some teasing about the work, and real advice.
+// this is the message he sends you: what happened, some teasing about the work, and one thing to try tomorrow.
 
 import { config } from "../config.js";
 import { ask } from "../lib/llm.js";
 import { HOUSE_STYLE, exhibitsText } from "./judges.js";
+import { plain } from "./plain.js";
 import { ProclamationSchema, type Dossier, type Proclamation, type Ruling, type Vote } from "./types.js";
 
 export const HEADLINES = { paid: "YOU KEPT YOUR WORD", partial: "NOT QUITE", default: "YOU OWE ME" } as const;
@@ -47,12 +48,13 @@ const usable = (line: string) => {
 /** The model writes the words; code keeps them usable. The headline always matches the call,
  *  and a teasing or advice list that comes back empty or garbled is replaced from the script. */
 export function tidyProclamation(p: Proclamation, fallback: Proclamation, headline: string): Proclamation {
-  const roast = p.roast.filter(usable).slice(0, 3);
-  const advice = p.advice.filter(usable).slice(0, 3);
-  const words = p.proclamation.trim().split(/\s+/).length;
+  const roast = p.roast.map(plain).filter(usable).slice(0, 3);
+  const advice = p.advice.map(plain).filter(usable).slice(0, 3);
+  const said = plain(p.proclamation);
+  const words = said.split(/\s+/).length;
   return {
     headline,
-    proclamation: words >= 20 && !/(.)\1{5,}/.test(p.proclamation) ? p.proclamation.trim() : fallback.proclamation,
+    proclamation: words >= 20 && !/(.)\1{5,}/.test(said) ? said : fallback.proclamation,
     roast: roast.length ? roast : fallback.roast,
     advice: advice.length ? advice : fallback.advice,
   };
@@ -89,7 +91,7 @@ function standinProclamation(d: Dossier, ruling: Ruling): Proclamation {
   ];
   const line = {
     paid: `Alright ${who}, you did it. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""} and you delivered. I'm proud of you, don't let it go to your head.`,
-    partial: `Okay ${who}, here's the deal. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""}. You did real work, I saw it, but you came up short. Not quite.`,
+    partial: `Okay ${who}. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""}. You did some of it, I saw, but you came up short. Not quite.`,
     default: `${who}. Kid. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""} and I got next to nothing. You know how this works. You owe me.`,
   }[ruling.verdict];
   return {

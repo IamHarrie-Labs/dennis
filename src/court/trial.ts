@@ -136,7 +136,7 @@ function standinOpening(j: Judge, d: Dossier, fair: Position): Opening {
   const position = shift(fair, j.lean);
   const facts = d.kind === "proof"
     ? `${d.proof?.count ?? 0} of ${d.proof?.required ?? 1} required proofs`
-    : `${m.commits} commits on ${m.activeDays} days, ${m.qualifyingLines} real lines`;
+    : `${m.commits} commits on ${m.activeDays} days, ${m.qualifyingLines} lines that count`;
   const argument = {
     hale: fair === "paid"
       ? `I see ${facts}. Fine, that meets the deal. I'm still checking for padding before anyone gets a pat on the back.`
@@ -172,7 +172,7 @@ function standinRuling(d: Dossier, votes: Array<{ judge: string; vote: Vote }>, 
     verdict,
     majorityReasoning: d.kind === "proof"
       ? `E2 and E3 say ${d.proof?.count ?? 0} of ${d.proof?.required ?? 1} proofs came in. I'm calling it ${SAY[verdict]}.`
-      : `E3 and E4 say ${d.metrics.commits} commits over ${d.metrics.activeDays} days and ${d.metrics.qualifyingLines} real lines, against the deal in E2. I'm calling it ${SAY[verdict]}.`,
+      : `E3 and E4 say ${d.metrics.commits} commits over ${d.metrics.activeDays} days and ${d.metrics.qualifyingLines} lines that count, against the deal in E2. I'm calling it ${SAY[verdict]}.`,
     cites: ["E2", "E3", "E4"],
     dissent: dissenters.length ? dissenters.map((v) => `${judgeById(v.judge)?.name ?? v.judge} said ${SAY[v.vote.position]}`).join("; ") + "." : null,
   };
