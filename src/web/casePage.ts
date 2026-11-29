@@ -43,12 +43,12 @@ const CLIENT_JS = String.raw`
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-  const LABEL = {paid: "Kept it", partial: "Half credit", default: "Owes Dennis", accepted: "Allowed", rejected: "Nice try"};
+  const LABEL = {paid: "Kept it", partial: "Not quite", default: "Owes Dennis", accepted: "Allowed", rejected: "Nice try"};
   const CLS = {paid: "paid", partial: "partial", default: "default", accepted: "paid", rejected: "default"};
   const TINT = {paid: "lav", partial: "sand", default: "blush", accepted: "lav", rejected: "blush"};
   const qs = CASE.share ? "?s=" + encodeURIComponent(CASE.share) : "";
   const judge = (id) => CASE.judges.find((j) => j.id === id) || {id: id, name: id, title: "", tint: "lav"};
-  const SHORT = {paid: "Kept it", partial: "Half", default: "Owes", accepted: "Buys it", rejected: "Doesn't"};
+  const SHORT = {paid: "Kept it", partial: "Not quite", default: "Owes", accepted: "Buys it", rejected: "Doesn't"};
   const pos = (p) => '<span class="pos ' + esc(CLS[p] || p) + '">' + esc(SHORT[p] || LABEL[p] || p) + '</span>';
   const tag = (e) => e.standin ? '<span class="tag">demo</span>' : '';
   const cites = (kept, struck) => {
@@ -169,11 +169,11 @@ const CLIENT_JS = String.raw`
         const r = e.ruling, t = e.tally;
         $("ruling").innerHTML = '<div class="ruling"><div class="eyebrow">Uncle Dennis ' + (e.standin ? tag(e) : "&middot; " + esc(e.model)) + '</div>' +
           '<div class="big ' + esc(r.verdict) + '">' + esc(LABEL[r.verdict]) + '</div>' +
-          '<div class="tally"><span class="pill soft">Kept it ' + t.paid + '</span><span class="pill soft">Half credit ' + t.partial + '</span><span class="pill soft">Owes Dennis ' + t.default + '</span></div>' +
+          '<div class="tally"><span class="pill soft">Kept it ' + t.paid + '</span><span class="pill soft">Not quite ' + t.partial + '</span><span class="pill soft">Owes Dennis ' + t.default + '</span></div>' +
           '<p>' + esc(r.majorityReasoning) + '</p>' + (r.dissent ? '<p><b>Not everyone agreed.</b> ' + esc(r.dissent) + '</p>' : '') +
           (e.overridden ? '<div class="override"><b>Checked against the receipts.</b> ' + esc(e.overridden) + '</div>' : '') + '<div id="sentence"></div></div>';
         show("ruling-section");
-        setVerdict(r.verdict, "The family: " + t.paid + " kept it, " + t.partial + " half credit, " + t.default + " owes");
+        setVerdict(r.verdict, "The family: " + t.paid + " kept it, " + t.partial + " not quite, " + t.default + " owes");
         break;
       }
       case "hearing_ruling": {

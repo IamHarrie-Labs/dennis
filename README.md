@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo-dark.png" alt="dennis." width="460"></p>
+
 # Dennis
 
 Make your Uncle Dennis a promise. Run three times this week, read 20 pages a night, ship the landing page. Send him proof as you go. At 10 PM (or whatever hour you pick) his family sits down and argues over whether you kept your word, Dennis makes the call, and he sends you a text and a voice note with the verdict, some teasing and one piece of advice for tomorrow.
@@ -80,7 +82,7 @@ Step by step:
 
 1. **Receipts.** Dennis gathers what you sent that day, or your commits for a code promise, and numbers each one. For code, lockfiles, build output, merge commits and whitespace-only changes don't count.
 2. **The argument.** Three rounds: a first take, a comeback aimed at whoever they disagree with, and a final say.
-3. **The call.** Dennis picks one of three: kept it, half credit, or you owe me.
+3. **The call.** Dennis picks one of three: kept it, not quite, or you owe me. "Not quite" means you did some of it but not all, like 1 photo when you promised 2. What you did counts, and only the part you missed carries over to tomorrow.
 4. **The check.** Code, not a model, checks the call. A family member who cites a receipt that doesn't exist gets that line thrown out. If the call doesn't match the numbers (say, "kept it" with zero receipts), it's corrected on the page with the reason shown.
 5. **The vault.** A kept day becomes a checkpoint on your vault Sprite. A missed day rolls the vault back to the last good checkpoint, and what you skipped carries over with 20% extra, capped at three times the daily amount.
 6. **The message.** Dennis texts you how it went, teases the work (never you), and gives you one thing to try tomorrow, with a voice note. Friends you invited get a short version.
@@ -154,7 +156,7 @@ Dennis started life as a courtroom ("the debtors' court"), and some file and var
 | trial, session, case | One night |
 | hearing | An excuse being heard |
 | loan, debtor | A promise, and the person who made it |
-| paid / partial / default | Kept it / half credit / you owe me |
+| paid / partial / default | Kept it / not quite / you owe me |
 | repossess | Roll the vault back |
 | hired pen | "Done for you" draft pull requests |
 

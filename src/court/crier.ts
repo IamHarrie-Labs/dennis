@@ -6,13 +6,13 @@ import { ask } from "../lib/llm.js";
 import { HOUSE_STYLE, exhibitsText } from "./judges.js";
 import { ProclamationSchema, type Dossier, type Proclamation, type Ruling, type Vote } from "./types.js";
 
-export const HEADLINES = { paid: "YOU KEPT YOUR WORD", partial: "HALF CREDIT", default: "YOU OWE ME" } as const;
+export const HEADLINES = { paid: "YOU KEPT YOUR WORD", partial: "NOT QUITE", default: "YOU OWE ME" } as const;
 
 export const DENNIS =
   "You are Uncle Dennis. Your nephew or niece made you a promise and put their work up as collateral, and you hold them to it. " +
   "You're their uncle, not their boss: warm, blunt, a little bit of a loan shark about it, and funny. " +
   "Proud when they deliver, disappointed but not cruel when they don't. You've seen them grow up and you want them to win. " +
-  "You talk to them directly, the way you'd text family. You can call them by their name or \"kid\". Say \"kept it\", \"half credit\" or \"you owe me\", never paid, partial or default.";
+  "You talk to them directly, the way you'd text family. You can call them by their name or \"kid\". Say \"kept it\", \"not quite\" or \"you owe me\", never paid, partial or default.";
 
 export async function proclaim(d: Dossier, ruling: Ruling, votes: Array<{ judge: string; vote: Vote }>) {
   const tally = votes.map((v) => `${v.judge}: ${v.vote.position} ("${v.vote.reason}")`).join("\n");
@@ -89,7 +89,7 @@ function standinProclamation(d: Dossier, ruling: Ruling): Proclamation {
   ];
   const line = {
     paid: `Alright ${who}, you did it. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""} and you delivered. I'm proud of you, don't let it go to your head.`,
-    partial: `Okay ${who}, here's the deal. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""}. You did real work, I saw it, but you came up short. Half credit.`,
+    partial: `Okay ${who}, here's the deal. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""}. You did real work, I saw it, but you came up short. Not quite.`,
     default: `${who}. Kid. You promised me ${d.terms.label}${d.kind === "github" ? ` on ${d.repo.fullName}` : ""} and I got next to nothing. You know how this works. You owe me.`,
   }[ruling.verdict];
   return {

@@ -215,7 +215,7 @@ function heroStage(): string {
 const STEPS = [
   { h: "Dennis pulls the receipts", p: "Your commits from GitHub, or the photos and notes you texted him. Lockfiles, merges and whitespace don't count, so padding the numbers doesn't work." },
   { h: "The family argues", p: "Three rounds: a first take, a comeback at whoever they disagree with, and a final say. Hale is strict, Mercy is soft, Tim only trusts numbers." },
-  { h: "Dennis makes the call", p: "Kept it, half credit, or you owe me. Then code checks his call against the receipts, and changes it on the page if the numbers don't back him up." },
+  { h: "Dennis makes the call", p: "Kept it, not quite, or you owe me. Then code checks his call against the receipts, and changes it on the page if the numbers don't back him up." },
   { h: "Your vault is saved or rolled back", p: "Each promise has its own vault on a Fly.io Sprite. A kept day becomes a checkpoint. A missed day gets rolled back, and what you skipped carries over with 20% extra." },
   { h: "He texts you how it went", p: "A bit of teasing about the work, never about you, and advice you can use tomorrow. Plus a voice note. The friends you picked get a short version." },
 ];
@@ -230,8 +230,8 @@ const SCENES = [
   `<div class="eyebrow">The family argues</div><p class="big">Two against one.</p>
    <div class="rows">
      <div class="r q"><div><span>Aunt Hale</span><b>Owes Dennis</b></div><p>"The deal was 100 lines. This is two."</p></div>
-     <div class="r q"><div><span>Grandma Mercy</span><b>Half credit</b></div><p>"Hale, they showed up. Be fair."</p></div>
-     <div class="r q"><div><span>Cousin Tim</span><b>Owes Dennis</b></div><p>"2% of the target. Half credit starts at 50."</p></div>
+     <div class="r q"><div><span>Grandma Mercy</span><b>Not quite</b></div><p>"Hale, they showed up. Be fair."</p></div>
+     <div class="r q"><div><span>Cousin Tim</span><b>Owes Dennis</b></div><p>"2% of the target. That isn't trying, that's a typo."</p></div>
    </div>`,
   `<div class="eyebrow">Uncle Dennis's call</div><p class="verdict-word">You owe me.</p>
    <div class="rows">${row("The family voted", "2 to 1")}${row("The receipts agree", "Yes")}</div>
@@ -256,7 +256,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
   const ticker = PROMISES.map(([t, p], k) => card(`<div class="eyebrow">I promise to</div><p class="big">${esc(t)}</p>${row("Proof", esc(p))}`, "pcard " + ["", "lilac", "peach"][k % 3])).join("");
   const fam = [
     ["peach", "H", "The strict one", "Aunt Hale", "You said 100 lines. I counted. Don't make me count again.", "Owes Dennis"],
-    ["", "M", "The soft one", "Grandma Mercy", "Life happens, sweetheart. Did you at least try?", "Half credit"],
+    ["", "M", "The soft one", "Grandma Mercy", "Life happens, sweetheart. Did you at least try?", "Not quite"],
     ["lilac", "T", "The numbers one", "Cousin Tim", "Feelings aren't receipts. 38 of 100 lines is 38%.", "The math"],
     ["white", "D", "Makes the call", "Uncle Dennis", "I listen to all of them. Then I decide. Then I text you.", "The last word"],
   ];

@@ -99,12 +99,21 @@ export async function sendTelegram(to: string, body: string, audioFile?: string 
   const chatId = to.slice(3);
   await call("sendMessage", { chat_id: chatId, text: body, link_preview_options: { is_disabled: true } });
   if (audioFile) {
-    const form = new FormData();
-    form.set("chat_id", chatId);
-    form.set("title", "Uncle Dennis");
-    form.set("audio", new Blob([readFileSync(audioFile)], { type: "audio/mpeg" }), basename(audioFile));
-    const res = await fetch(api("sendAudio"), { method: "POST", body: form });
-    const j = (await res.json()) as { ok: boolean; description?: string };
-    if (!j.ok) throw new Error(`Telegram sendAudio: ${j.description ?? res.status}`);
+    // A voice note shows up like one a friend recorded (play button and waveform), in Dennis's own voice.
+    // Some people block voice messages in their privacy settings, so fall back to a plain audio file.
+    const voice = await upload("sendVoice", "voice", chatId, audioFile);
+    if (!voice.ok) {
+      const audio = await upload("sendAudio", "audio", chatId, audioFile);
+      if (!audio.ok) throw new Error(`Telegram voice note: ${audio.description ?? voice.description}`);
+    }
   }
+}
+
+async function upload(method: string, field: string, chatId: string, file: string): Promise<{ ok: boolean; description?: string }> {
+  const form = new FormData();
+  form.set("chat_id", chatId);
+  if (method === "sendAudio") form.set("title", "Uncle Dennis");
+  form.set(field, new Blob([readFileSync(file)], { type: "audio/mpeg" }), basename(file));
+  const res = await fetch(api(method), { method: "POST", body: form });
+  return (await res.json()) as { ok: boolean; description?: string };
 }

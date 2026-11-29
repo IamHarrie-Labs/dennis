@@ -27,7 +27,7 @@ Models are good at arguing and bad at counting. So the models propose and code d
 
 <p align="center"><img src="media/diagrams/checks.png" alt="Receipts are built by code, the family argues, citations to missing receipts are thrown out, Dennis makes the call, code corrects a call that doesn't match the numbers, then acts on it" width="520"></p>
 
-The arithmetic lives in [src/loans/terms.ts](src/loans/terms.ts) as pure functions so it can be tested. Missed amounts carry over with 20% extra, capped at three times the daily amount so a bad week never becomes hopeless. Half credit gives you what the proof shows, but never a full day. One accepted excuse a week wipes that day's extra.
+The arithmetic lives in [src/loans/terms.ts](src/loans/terms.ts) as pure functions so it can be tested. Missed amounts carry over with 20% extra, capped at three times the daily amount so a bad week never becomes hopeless. A "not quite" day counts what the proof shows, but never a full day. One accepted excuse a week wipes that day's extra.
 
 ## Why a Sprite per promise
 

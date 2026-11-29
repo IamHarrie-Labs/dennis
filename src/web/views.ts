@@ -6,7 +6,7 @@ import type { CaseRow } from "../lib/db.js";
 export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export const VERDICT_LABEL: Record<string, string> = { paid: "Kept it", partial: "Half credit", default: "Owes Dennis" };
+export const VERDICT_LABEL: Record<string, string> = { paid: "Kept it", partial: "Not quite", default: "Owes Dennis" };
 export const VERDICT_TINT: Record<string, string> = { paid: "lav", partial: "sand", default: "blush" };
 
 /* ---------------------------------------------------------------------------------------------
