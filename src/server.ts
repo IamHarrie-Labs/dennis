@@ -20,6 +20,8 @@ import { addProof, createPromise, getPromise, holdCourt, promisesOf, startClock 
 import { storeProof } from "./loans/vault.js";
 import { handleInbound } from "./messaging/commands.js";
 import { messagingEnabled, messagingLive, outboxFor, send, startMessaging } from "./messaging/imessage.js";
+import { joinGuestList } from "./messaging/guestlist.js";
+import { startTelegram, telegramLive } from "./messaging/telegram.js";
 import { describePhoto } from "./services/extras.js";
 import { casePage } from "./web/casePage.js";
 import { promisePage, signinPage, townPage } from "./web/town.js";
@@ -81,6 +83,23 @@ app.post("/signin", async (c) => {
   const user = userByPhone(phone);
   if (user) await send(user.phone, `Here's your link. It works once, for 20 minutes:\n${config.publicUrl}/auth/${createLoginLink(user.id)}`, { userId: user.id });
   return c.html(signinPage({ sent: true }));
+});
+
+// Puts a number on Dennis's iMessage guest list (Photon's shared line only answers listed numbers).
+app.post("/imessage/join", async (c) => {
+  const form = await c.req.parseBody();
+  const phone = normalizeHandle(String(form.phone ?? ""));
+  if (!phone || phone.includes("@")) return c.html(signinPage({ joinError: "Enter your iPhone number with its country code, like +14155550123." }), 400);
+  const who = c.req.header("fly-client-ip") ?? c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const r = await joinGuestList(phone, who);
+  if (r.ok) return c.html(signinPage({ joined: true }));
+  const why = {
+    off: "iMessage isn't connected on this copy of Dennis.",
+    full: `Dennis's iMessage guest list is full. Photon's free plan only lets his line talk to ${config.photon.userLimit} numbers. Message him on Telegram instead, or try it in this browser.`,
+    busy: "That's a few tries already. Give it an hour, or use Telegram or the browser.",
+    error: "Photon didn't take that number. Check it and try again, or use Telegram or the browser.",
+  }[r.reason];
+  return c.html(signinPage({ joinError: why }), r.reason === "full" ? 200 : 400);
 });
 
 // Anyone can try a private demo town without iMessage.
@@ -289,12 +308,13 @@ app.get("/audio/:id", (c) => {
   return c.body(readFileSync(row.audio), 200, { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=3600" });
 });
 
-app.get("/healthz", (c) => c.json({ ok: true, mode: config.mode, imessage: messagingLive() }));
+app.get("/healthz", (c) => c.json({ ok: true, mode: config.mode, imessage: messagingLive(), telegram: telegramLive() }));
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`Dennis is listening on http://localhost:${info.port} (mode: ${config.mode})`);
 });
 startMessaging(handleInbound);
+startTelegram(handleInbound);
 startClock();
 stayAwake();
 

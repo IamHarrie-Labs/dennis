@@ -8,6 +8,7 @@ import { Spectrum, text, voice } from "spectrum-ts";
 import { imessage } from "@spectrum-ts/imessage";
 import { config } from "../config.js";
 import { db, now } from "../lib/db.js";
+import { isTelegramHandle, sendTelegram } from "./telegram.js";
 
 export interface Inbound {
   from: string; // E.164 phone or iMessage email
@@ -71,12 +72,24 @@ export async function startMessaging(handle: Handler): Promise<void> {
   }
 }
 
-/** Sends a text (and optionally a voice note) and records it in the outbox. */
+/** Sends a text (and optionally a voice note) and records it in the outbox. Telegram handles ("tg:...") go to Telegram. */
 export async function send(to: string, body: string, opts: { userId?: string | null; audioFile?: string | null } = {}): Promise<boolean> {
   const row = db.prepare("INSERT INTO outbox (user_id, to_phone, body, media, status, created_at) VALUES (?, ?, ?, ?, 'logged', ?)")
     .run(opts.userId ?? null, to, body, opts.audioFile ?? null, now());
   const id = Number(row.lastInsertRowid);
   if (to.startsWith("demo:")) { db.prepare("UPDATE outbox SET status = 'demo' WHERE id = ?").run(id); return false; }
+  if (isTelegramHandle(to)) {
+    try {
+      await sendTelegram(to, body, opts.audioFile);
+      db.prepare("UPDATE outbox SET status = 'sent' WHERE id = ?").run(id);
+      return true;
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      db.prepare("UPDATE outbox SET status = 'failed', error = ? WHERE id = ?").run(msg.slice(0, 300), id);
+      console.error(`[telegram] Could not send: ${msg}`);
+      return false;
+    }
+  }
   if (!im) return false;
   try {
     let space = spaces.get(to);

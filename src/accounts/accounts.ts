@@ -20,6 +20,7 @@ export function normalizeHandle(input: string): string | null {
 
 /** "+234 •••• 4821" so numbers never appear in full on shared pages. */
 export function maskHandle(h: string): string {
+  if (h.startsWith("tg:")) return "Telegram";
   if (h.includes("@")) return h.replace(/^(.).*(@.*)$/, "$1•••$2");
   return `${h.slice(0, 4)} •••• ${h.slice(-4)}`;
 }

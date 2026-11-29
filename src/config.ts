@@ -36,7 +36,10 @@ export const config = {
     openai: env("OPENAI_API_KEY"),
   },
   typesafeBaseUrl: env("TYPESAFE_BASE_URL"),
-  photon: { projectId: env("PHOTON_PROJECT_ID"), projectSecret: env("PHOTON_PROJECT_SECRET") },
+  /** userLimit: how many numbers Photon's plan lets the shared line talk to (Free 10, Pro 100). */
+  photon: { projectId: env("PHOTON_PROJECT_ID"), projectSecret: env("PHOTON_PROJECT_SECRET"), userLimit: Number(env("PHOTON_USER_LIMIT", "10")) || 10 },
+  /** Telegram bot from @BotFather. The username is only a fallback; Dennis asks Telegram for it. */
+  telegram: { token: env("TELEGRAM_BOT_TOKEN"), username: env("TELEGRAM_BOT_USERNAME") },
   /** The iMessage number people text, shown on the site. */
   dennisLine: env("DENNIS_LINE"),
   /** Sprites API token for vault Sprites. Leave empty to use a Custom API connector named "sprites". */

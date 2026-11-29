@@ -222,6 +222,8 @@ button.corner{border:0;cursor:pointer}
 .btn.ghost:hover{background:#2a21310d}
 .btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn-row form{margin:0}
+.tcard .big-line{padding-right:52px}
+a.mini{text-decoration:none;display:inline-block}
 .mini{appearance:none;border:0;cursor:pointer;background:var(--shell);color:var(--white);font:600 12px/1 var(--body);padding:8px 12px;border-radius:var(--r-pill)}
 .panel .mini{background:var(--on-shell);color:var(--shell)}
 .iconbtn{appearance:none;border:0;background:transparent;color:var(--on-shell-2);font-size:20px;line-height:1;cursor:pointer;width:30px;height:30px;border-radius:50%}

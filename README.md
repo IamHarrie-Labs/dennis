@@ -31,7 +31,10 @@ You have three ways in, depending on how much time you have.
 
 1. **See a real night (under a minute).** On the home page, press "See a real night". It replays an actual night: the receipts, the family arguing, Dennis's call and his voice note.
 2. **Make a promise in your browser (2 minutes).** Press "Try it without a phone". You get a private page that works like the real thing. Dennis's texts show up on the page instead of your phone, and the vault is pretend, so visitors can't use up the account's Sprites.
-3. **Text him.** Send `LOGIN` to Dennis's iMessage number and he texts back a link to your page. From then on you can send proof, check what you owe and argue your excuses by text.
+3. **Message him on Telegram.** Open Dennis's bot (the sign-in page links to it) and press Start. He sends back a link to your page. From then on you can send proof, check what you owe and argue your excuses right in the chat. Anyone with Telegram can do this.
+4. **Text him on iMessage.** First put your number on his guest list from the sign-in page, then text `LOGIN` to his number.
+
+> **Judges, about iMessage:** Dennis's iMessage line runs on Photon's free plan, and that plan only lets the line talk to **10 phone numbers**. People add themselves from the sign-in page until all 10 places are taken. If it says the list is full, that's the free-plan limit, not a bug. Telegram has no limit, and the browser version works the same way.
 
 There's also a shortcut for code: type any public GitHub username on the home page and the family argues about that person's last seven days of commits.
 
@@ -85,7 +88,7 @@ Step by step:
 
 A few things worth knowing:
 
-- **No API keys on the Sprite.** Every outside service goes through a Sprites connector: the server calls `https://api.sprites.dev/v1/gateway/<service>/...`, Fly recognises which Sprite is calling and attaches the stored key. The one exception is Photon (iMessage), which uses its own SDK and a project secret kept in the Sprite's private service settings.
+- **No API keys on the Sprite.** Every outside service goes through a Sprites connector: the server calls `https://api.sprites.dev/v1/gateway/<service>/...`, Fly recognises which Sprite is calling and attaches the stored key. The two exceptions are Photon (iMessage) and Telegram. Photon uses its own SDK, and Telegram puts its bot token in the URL, so neither fits a connector. Both secrets live in the Sprite's private service settings, never in the code.
 - **One Sprite per promise.** Your proof and work are copied into a vault Sprite of its own. Saving a day is a Sprites checkpoint and taking it back is a restore. Because the vault is separate, rolling it back never touches Dennis's own records.
 - **Staying awake.** Sprites pause when idle, which would stop the 10 PM clock. The server holds a Sprites task open and renews it every minute, and a GitHub Action pings the site every five minutes as a backup.
 - **Live nights.** The case page streams each line of the argument as it arrives, using server-sent events.
@@ -103,7 +106,8 @@ A few things worth knowing:
 | Pinecone | Remembers your past excuses | Sprites connector |
 | Apify | Fact-checks excuses with a web search | Sprites connector |
 | OpenRouter | Connected, ready to move anyone onto another lab's model | Sprites connector |
-| Photon | Dennis's iMessage number | Project ID and secret |
+| Photon | Dennis's iMessage number, and the guest list people add themselves to | Project ID and secret |
+| Telegram | Dennis's Telegram bot, open to anyone | Bot token |
 
 ### Privacy
 
@@ -113,7 +117,7 @@ Your page is private. Your nights open only for you or for someone you send the 
 
 | Text | What happens |
 |---|---|
-| `LOGIN` | He sends a sign-in link. Your first text sets you up. |
+| `LOGIN` (or Start on Telegram) | He sends a sign-in link. Your first message sets you up. |
 | `STATUS` | He tells you what you owe today. |
 | A photo, or `DONE <what you did>` | Counts as proof for today. |
 | `EXCUSE <why>`, or any reply after a bad day | The family hears your excuse. |
@@ -154,7 +158,7 @@ src/
     terms.ts             The arithmetic: credit, 20% extra, the cap
     vault.ts             Vault Sprites: checkpoint and roll back
     pen.ts               "Done for you" pull requests
-  messaging/           iMessage through Photon, and the text commands
+  messaging/           iMessage (Photon), the guest list, Telegram, and the text commands
   services/extras.ts   Voice notes, photo descriptions, fact-checks, excuse memory
   lib/                 Connectors, database, model calls, humanize, timezones
   web/                 The pages: home, your page, a promise, a night
@@ -218,4 +222,4 @@ On the live Sprite, with real models and nothing scripted:
 
 Locally, with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser. Private pages return "not found" without the owner's session or share link.
 
-Not tested yet: a full iMessage round trip from a stranger's phone. Photon's free shared line only delivers to numbers enrolled in the project, so a text to an unenrolled phone came back with "Target not allowed for this project".
+Not tested yet: a full iMessage round trip from a stranger's phone. Photon's free shared line only delivers to numbers on the project's list (10 at most on the free plan), and a text to a number that isn't on it comes back with "Target not allowed for this project". That's why the sign-in page now lets people add their own number, and why Telegram is there for everyone else.

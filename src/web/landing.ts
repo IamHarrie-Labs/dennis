@@ -1,5 +1,6 @@
 import { config } from "../config.js";
 import { esc, layout, COPY_JS, ICON_ARROW } from "./views.js";
+import { telegramUsername } from "../messaging/telegram.js";
 
 /* ---------------------------------------------------------------------------------------------
    The home page. It leads with the promise, not with GitHub: Dennis holds anything you can prove.
@@ -341,7 +342,8 @@ export function landing(error?: string, user?: { name: string } | null): string 
             : config.demoControls ? `<form method="post" action="/demo" class="inline"><button class="btn dark" type="submit">Try it without a phone</button></form><a class="btn ghost" href="/signin">Sign in</a>`
             : `<a class="btn dark" href="/signin">Sign in</a>`}
         </div>
-        ${line ? `<p class="say small" style="margin:0">On iMessage? Text LOGIN to <b>${esc(line)}</b>. iMessage is in beta, so for now Dennis only answers numbers on his guest list.</p>` : ""}
+        ${telegramUsername() ? `<p class="say small" style="margin:0">On Telegram? Message <a href="https://t.me/${esc(telegramUsername()!)}" target="_blank" rel="noopener"><b>@${esc(telegramUsername()!)}</b></a> and press Start.</p>` : ""}
+        ${line ? `<p class="say small" style="margin:0">On iMessage? <a href="/signin"><b>Add your number to his guest list</b></a>, then text LOGIN to <b>${esc(line)}</b>.</p>` : ""}
       </div>`)}</div>
   </section>
 

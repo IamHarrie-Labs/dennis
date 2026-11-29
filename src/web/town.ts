@@ -6,6 +6,7 @@ import type { CaseRow } from "../lib/db.js";
 import { prettyDay } from "../lib/time.js";
 import { currentDay, deadlineOf, ledgerOf, proofsFor, unitWord, type LedgerRow, type ProofRow, type Promise_ } from "../loans/promises.js";
 import type { OutboxRow } from "../messaging/imessage.js";
+import { telegramUsername } from "../messaging/telegram.js";
 import { ICON_ARROW, VERDICT_LABEL, VERDICT_TINT, ago, esc, layout, ring, COPY_JS } from "./views.js";
 
 const LABEL: Record<string, string> = { ...VERDICT_LABEL, excused: "Let it slide" };
@@ -19,21 +20,40 @@ function lineBlock(): string {
 
 // ---------------------------------------------------------------- sign in
 
-export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string } = {}): string {
+export function signinPage(opts: { sent?: boolean; error?: string; devLink?: string; joined?: boolean; joinError?: string } = {}): string {
   const notch = `<a class="seg" href="/">Make a promise</a><span class="seg on">Your page</span>`;
+  const tg = telegramUsername();
   return layout("Sign in · Dennis", notch, `
   <section class="narrow">
     <h1 class="h-xl">Sign in by text</h1>
-    <p class="lede">No passwords. Text Uncle Dennis and he sends you a link that signs you in.</p>
+    <p class="lede">No passwords. Message Uncle Dennis and he sends you a link that signs you in.</p>
+    ${tg ? `<div class="tcard lav">
+      <div class="tcard-body stack">
+        <div class="eyebrow">Anyone, any phone</div>
+        <div class="big-line">Message Dennis on <b>Telegram</b></div>
+        <div class="line"><span>@${esc(tg)}</span><a class="mini" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Open</a></div>
+        <p class="muted">Press Start and he'll set you up. Send proof, check what you owe and argue your excuses right there.</p>
+      </div>
+      <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
+    </div>` : ""}
     <div class="tcard sand">
       <div class="tcard-body stack">
-        <div class="eyebrow">Fastest</div>
+        <div class="eyebrow">On an iPhone</div>
         <div class="big-line">Text <b>LOGIN</b> to Dennis</div>
         ${lineBlock()}
-        <p class="muted">New here? Just text him and he'll set you up. Your number is only used to talk to you.</p>
+        <p class="muted">Dennis's iMessage line only answers numbers on his guest list. Add yours below first, then text him. Your number is only used to talk to you.</p>
       </div>
       <span class="corner dark" aria-hidden="true">${ICON_ARROW}</span>
     </div>
+    ${config.dennisLine ? `<form class="panel stack" method="post" action="/imessage/join">
+      <div class="eyebrow on-dark">First time on iMessage?</div>
+      <label class="field"><span>Your iPhone number, with country code</span>
+        <input name="phone" inputmode="tel" autocomplete="tel" placeholder="+1 415 555 0123" required maxlength="24"></label>
+      <button class="btn" type="submit">Put me on the guest list</button>
+      <p class="muted on-dark" style="margin:0;font-size:13px">The list holds ${config.photon.userLimit} numbers on Photon's free plan. If it's full, use Telegram or try it in the browser.</p>
+      ${opts.joined ? `<p class="ok" role="status">You're on the list. Now text <b>LOGIN</b> to ${esc(config.dennisLine)}.</p>` : ""}
+      ${opts.joinError ? `<p class="flash" role="alert">${esc(opts.joinError)}</p>` : ""}
+    </form>` : ""}
     <form class="panel stack" method="post" action="/signin">
       <div class="eyebrow on-dark">Already texted Dennis before?</div>
       <label class="field"><span>Your number, with country code</span>
