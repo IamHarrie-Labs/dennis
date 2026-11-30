@@ -11,7 +11,7 @@ import { factCheck, precedents, remember, speak } from "../services/extras.js";
 import { caseLink, ledgerOf, unitWord, type LedgerRow, type Promise_ } from "../loans/promises.js";
 import { graceLeft } from "../loans/terms.js";
 import { COURT_RULES, HOUSE_STYLE, JUDGES } from "./judges.js";
-import { DENNIS, askDennis, tidyProclamation } from "./crier.js";
+import { DENNIS, askDennis, oddSaying, tidyProclamation } from "./crier.js";
 import { HearingVoteSchema, ProclamationSchema, type CourtEvent, type Dossier, type HearingVote, type Proclamation } from "./types.js";
 
 /** The most recent bad day that can still be pleaded (judged in the last two days, no plea yet). */
@@ -119,6 +119,7 @@ export function holdHearing(p: Promise_, user: User, row: LedgerRow, excuse: str
         proclamation: ruling.ruling === "accepted" ? `Alright ${displayName(user)}, I heard you about ${prettyDay(row.day)}. I believe you. This one's on the house, but that was your one for the week.` : `${displayName(user)}, I heard your excuse for ${prettyDay(row.day)}. I don't buy it, kid. That day still counts.`,
         roast: [ruling.ruling === "accepted" ? "You got me this time. Don't make a habit of it." : "I've heard this one before, and it didn't work then either."],
         advice: ["Send me proof as you go, so tomorrow you don't need an excuse."],
+        saying: oddSaying(),
         pepTalk: ruling.ruling === "accepted" ? "Rest up tonight. Tomorrow I want a photo, not a story, and I know you'll bring it." : "Save the story for Thanksgiving. Go do the thing tomorrow and send me the photo when it's done.",
       });
       const raw = await askDennis({

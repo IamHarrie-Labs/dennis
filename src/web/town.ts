@@ -70,7 +70,7 @@ export function signinPage(opts: { sent?: boolean; error?: string; devLink?: str
     </form>
     ${config.demoControls ? `<form class="panel stack" method="post" action="/demo">
       <div class="eyebrow on-dark">No iPhone handy?</div>
-      <p class="muted on-dark">Try it in this browser instead. Everything works the same, and Dennis's texts show up on the page instead of on a phone.</p>
+      <p class="muted on-dark">Try it in this browser. It works the same, and Dennis's texts land on this page.</p>
       <button class="btn" type="submit">Try it without a phone</button>
     </form>` : ""}
   </section>
@@ -186,7 +186,7 @@ export function townPage(d: TownData): string {
           <div class="grow"><b>${esc(f.name)}</b><span>${f.status === "active" ? "Listening" : f.status === "stopped" ? "Stopped getting updates" : `Waiting: ask them to text <b>JOIN ${esc(f.code)}</b> to Dennis`}</span></div>
           ${f.status === "invited" ? `<button class="mini" type="button" data-copy="JOIN ${esc(f.code)}">Copy</button>` : `<span class="pill ${f.status === "active" ? "paid" : "soft"} small"><i></i>${f.status === "active" ? "Active" : "Stopped"}</span>`}
           <form method="post" action="/friends/${esc(f.id)}/remove" class="inline"><button class="iconbtn" type="submit" aria-label="Remove ${esc(f.name)}">×</button></form>
-        </li>`).join("") : `<li class="empty-row">No one yet. Accountability works better with an audience.</li>`}
+        </li>`).join("") : `<li class="empty-row">No one yet. Skipping a day is easier when nobody's watching.</li>`}
       </ul>
       <form class="inline-form" method="post" action="/friends">
         <label class="sr" for="fname">Friend's name</label>
@@ -272,18 +272,26 @@ export function promisePage(user: User, p: Promise_, opts: { flash?: string; err
           <p class="muted small">Demo button: Dennis checks early, like skipping ahead to tonight.</p>` : ""}
       </div>
     </div>
-    ${p.kind === "proof" && today ? `<form class="panel stack" method="post" action="/promise/${esc(p.id)}/proof" enctype="multipart/form-data">
-      <div class="sec-head tight"><h2>Send proof</h2><span class="sub">${esc(prettyDay(today.day))}</span></div>
-      <p class="muted on-dark">Text Dennis a photo, or add it here. ${proofsFor(p.id, today.day).length} of ${today.owed} in for today.</p>
-      <label class="field"><span>A note</span><input id="note" name="note" maxlength="300" placeholder="Ran 5km before work"></label>
-      <label class="field"><span>A photo</span><input id="photo" name="photo" type="file" accept="image/*"></label>
-      <button class="btn" type="submit">Submit proof</button>
-    </form>` : ""}
-    ${opts.pleadable ? `<form class="panel stack" method="post" action="/promise/${esc(p.id)}/excuse">
-      <div class="sec-head tight"><h2>Got an excuse?</h2><span class="sub">${esc(prettyDay(opts.pleadable.day))}</span></div>
-      <p class="muted on-dark">The family will hear you out. If they buy it, you don't pay extra for that day. One a week. You can also just text it to Dennis.</p>
-      <label class="field"><span>Your excuse</span><textarea id="excuse" name="excuse" required maxlength="600" rows="3" placeholder="The power was out from 6pm"></textarea></label>
+    ${p.kind === "proof" && today ? `<form class="panel clean" method="post" action="/promise/${esc(p.id)}/proof" enctype="multipart/form-data">
+      <h2>Send proof</h2>
+      <p class="lede">Tell Dennis what you did for ${esc(prettyDay(today.day))}, or show him a photo. ${proofsFor(p.id, today.day).length} of ${today.owed} in so far.</p>
+      <div class="clean-row">
+        <label class="cfield"><span>What you did</span><input id="note" name="note" maxlength="300" placeholder="Read pages 40 to 60"></label>
+        <label class="cfield"><span>Or a photo</span>
+          <input id="photo" name="photo" type="file" accept="image/*" class="pick-input">
+          <span class="pick" aria-hidden="true"><b>Choose photo</b><i data-pick-name>None yet</i></span>
+        </label>
+      </div>
+      <button class="btn" type="submit">Send it to Dennis</button>
+      <p class="foot">You can also text him a photo. He checks at ${((p.deadline_hour + 11) % 12) + 1}${p.deadline_hour < 12 ? "am" : "pm"}.</p>
+    </form>
+    <script>document.querySelectorAll(".pick-input").forEach(function(i){i.addEventListener("change",function(){var n=i.parentNode.querySelector("[data-pick-name]");n.textContent=i.files&&i.files[0]?i.files[0].name:"None yet";i.parentNode.classList.toggle("picked",!!(i.files&&i.files[0]))})})</script>` : ""}
+    ${opts.pleadable ? `<form class="panel clean" method="post" action="/promise/${esc(p.id)}/excuse">
+      <h2>Got an excuse?</h2>
+      <p class="lede">The family will hear you out about ${esc(prettyDay(opts.pleadable.day))}. If they buy it, that day costs nothing extra.</p>
+      <label class="cfield"><span>Your excuse</span><textarea id="excuse" name="excuse" required maxlength="600" rows="2" placeholder="The power was out from 6pm"></textarea></label>
       <button class="btn" type="submit">Tell Dennis</button>
+      <p class="foot">One a week. You can also just text it to him.</p>
     </form>` : ""}
   </section>
   ${opts.flash ? `<p class="ok" role="status">${esc(opts.flash)}</p>` : ""}

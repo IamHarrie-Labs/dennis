@@ -182,6 +182,8 @@ button.corner{border:0;cursor:pointer}
 .procl .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
 .procl .col{background:#2a21310d;border-radius:20px;padding:16px 18px}
 .procl ul{margin:10px 0 0;padding-left:18px;display:grid;gap:8px}
+.procl .saying{margin-top:14px;padding:4px 0 4px 16px;border-left:3px solid #ff9d8a}
+.procl .saying p{margin:6px 0 0;font:italic 500 clamp(16px,2vw,19px)/1.45 var(--body);text-wrap:pretty}
 .procl .pep{margin-top:14px;background:#2a2131;color:#f6f2fb;border-radius:20px;padding:18px 20px}
 .procl .pep .eyebrow{color:#ff9d8a}
 .procl .pep p{margin:8px 0 0;font:600 clamp(17px,2.2vw,21px)/1.4 var(--display);letter-spacing:-.01em;text-wrap:pretty}
@@ -251,6 +253,25 @@ a.mini{text-decoration:none;display:inline-block}
 /* Forms */
 .narrow{max-width:620px;margin:48px auto 0;display:grid;gap:22px}
 .panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:var(--r-card);padding:22px;min-width:0}
+.clean{display:grid;gap:22px;align-content:start}
+.clean h2{font:700 clamp(26px,3vw,34px)/1.05 var(--display);letter-spacing:-.03em;margin:0;color:var(--on-shell)}
+.clean .lede{margin:-10px 0 0;font-size:15px;line-height:1.55;color:var(--on-shell-2);max-width:52ch}
+.clean-row{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.cfield{display:grid;gap:10px;min-width:0;position:relative}
+.cfield>span:not(.pick){font:500 11px/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--on-shell-2)}
+.cfield input:not([type=file]),.cfield textarea{width:100%;font:400 17px/1.4 var(--body);color:var(--on-shell);background:transparent;border:0;border-bottom:1.5px solid #f6f2fb40;border-radius:0;padding:6px 0 10px;resize:none}
+.cfield input::placeholder,.cfield textarea::placeholder{color:#f6f2fb66}
+.cfield input:focus,.cfield textarea:focus{outline:0;border-bottom-color:#ff9d8a}
+.pick-input{position:absolute;inset:auto 0 0 0;height:44px;opacity:0;cursor:pointer;z-index:1}
+.pick{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid #f6f2fb40;padding:4px 0 9px;min-width:0;}
+.pick b{font:600 13px/1 var(--body);color:var(--shell);background:var(--on-shell);border-radius:var(--r-pill);padding:8px 14px;flex:none}
+.pick i{display:none;font:400 15px/1.3 var(--body);font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picked .pick i{display:block;color:var(--on-shell)}
+.pick-input:focus-visible+.pick{border-bottom-color:#ff9d8a}
+.cfield:hover .pick b{background:#fff}
+.clean .btn{justify-self:start}
+.clean .foot{margin:-8px 0 0;font-size:12.5px;color:var(--on-shell-2)}
+@media (max-width:640px){.clean-row{grid-template-columns:1fr}}
 .field{display:grid;gap:7px}
 .field span{font-size:13px;font-weight:500;color:var(--on-shell-2)}
 .field.light span{color:var(--card-ink-2)}
@@ -312,7 +333,7 @@ a.mini{text-decoration:none;display:inline-block}
 .facts div{background:#2a21310d;border-radius:14px;padding:10px 12px}
 .facts dt{font-size:11.5px;color:var(--card-ink-2);text-transform:uppercase;letter-spacing:.08em}
 .facts dd{margin:3px 0 0;font-weight:600;color:var(--card-ink);overflow-wrap:anywhere}
-.table.scroll{overflow-x:auto}
+.table.scroll{overflow-x:auto;position:relative}
 .ledger{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
 .ledger th{text-align:left;font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--on-shell-2);padding:14px 16px}
 .ledger td{padding:12px 16px;border-top:1px solid var(--panel-line);vertical-align:middle}
@@ -387,7 +408,7 @@ export function layout(title: string, notch: string, body: string, user?: { name
 <title>${esc(title)}</title>
 <meta name="description" content="Make Uncle Dennis a promise. Every night the family argues over whether you kept it, and Dennis tells you how you did.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700;800&display=swap">
 <style>${CSS}</style></head><body>
 <div class="shell">
   <div class="notch">${notch}</div>

@@ -29,6 +29,7 @@ Built for Fly.io Hacksgiving 2026. Dennis lives on a Fly.io Sprite, and every pr
 - [How it's built](#how-its-built)
 - [Where things are in the code](#where-things-are-in-the-code)
 - [Running it yourself](#running-it-yourself)
+- [What we measured](#what-we-measured)
 - [What's been tested](#whats-been-tested)
 
 ---
@@ -226,6 +227,24 @@ npm test
 
 They cover the receipt checks, the commit measurements, the 20% arithmetic, timezone day boundaries, text commands, a full scripted night, the cleanup of Dennis's message, demo pages and the writing filter.
 
+## What we measured
+
+Counted on the live Sprite on 30 Nov 2026 at 01:27 UTC, covering every night since the database was last reset on 28 Nov. Anyone with access can re-run the count with `node scripts/measure.mjs`. It only reads.
+
+| | |
+|---|---|
+| Nights Dennis has run | **16**: 6 kept it, 6 not quite, 4 you owe me |
+| Family turns (first takes, comebacks, final says) | **144**, and 140 of them came from a model. The other 4 fell back to scripted lines when a model call failed, and the night still finished. |
+| Voice notes | **16**, one for every night |
+| Time from the start of a night to the voice note | **48 seconds** typical, **102 seconds** for the slowest one in ten |
+| Vault checkpoints saved on kept days | **6** |
+| Vault rollbacks on missed days | **2** |
+| Texts sent to real phones | **12**: 7 on iMessage, 5 on Telegram (4 with the voice note attached) |
+| iMessage texts that failed | **3**, all to numbers that weren't on Photon's list yet. That's why the guest list exists. |
+| Calls the code had to correct | **0**. The family's call matched the receipts on every live night. The check is still there, and `test/court.test.ts` shows it fires: with zero receipts the only call allowed is "you owe me", and a citation to a receipt that doesn't exist gets thrown out. |
+
+These are small numbers from one build week, mostly me and a few friends. Treat them as proof it runs every night, not as a study.
+
 ## What's been tested
 
 On the live Sprite, with real models and nothing scripted:
@@ -240,4 +259,6 @@ On the live Sprite, with real models and nothing scripted:
 
 Locally, with scripted answers: photo and note promises, missed days, the 20% extra and excuses, end to end in the browser. Private pages return "not found" without the owner's session or share link.
 
-Not tested yet: a full iMessage round trip from a stranger's phone. Photon's free shared line only delivers to numbers on the project's list (10 at most on the free plan), and a text to a number that isn't on it comes back with "Target not allowed for this project". That's why the sign-in page now lets people add their own number, and why Telegram is there for everyone else.
+iMessage from a friend's phone: she added her number to the guest list, texted LOGIN and got Dennis's welcome back. Photon's free shared line only delivers to numbers on the project's list (10 at most on the free plan), and a text to a number that isn't on it comes back with "Target not allowed for this project". That's why the sign-in page lets people add their own number, and why Telegram is there for everyone else.
+
+Telegram: `/start` signs you in, and a full night arrives as a text plus a voice message in Dennis's voice.

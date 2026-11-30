@@ -17,6 +17,7 @@ const DATA = join(config.dbPath, "..");
 export async function speak(caseId: string, words: string): Promise<string | null> {
   if (await available("fishaudio")) return speakFish(caseId, words);
   if (!(await available("elevenlabs"))) return null;
+  words = words.replace(/\[[^\]]*\]\s*/g, ""); // the bracket notes are for Fish Audio only
   const res = await connectorFetch("elevenlabs", `/v1/text-to-speech/${config.elevenlabs.voiceId}?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "audio/mpeg" },

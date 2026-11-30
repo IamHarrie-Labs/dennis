@@ -3,6 +3,7 @@
 import { config } from "../config.js";
 import { activeFriendsOf, displayName, userById, type User } from "../accounts/accounts.js";
 import { gatherEvidence } from "../court/bailiff.js";
+import { voiceScript } from "../court/crier.js";
 import { runTrial } from "../court/trial.js";
 import type { CourtEvent, Dossier, Exhibit, Proclamation } from "../court/types.js";
 import { db, getCase, newCase, newId, now, recordEvent } from "../lib/db.js";
@@ -103,7 +104,7 @@ export function holdCourt(promiseId: string, opts: { early?: boolean } = {}): st
       const lines = await sentence(p, row, verdict, evidence);
       emit({ type: "sentence", lines });
       const proclamation = lastProclamation(caseId);
-      const audio = proclamation ? await speak(caseId, `${proclamation.proclamation} ${proclamation.roast[0] ?? ""} ${proclamation.pepTalk ?? ""}`).catch((e) => { console.error("[voice]", e); return null; }) : null;
+      const audio = proclamation ? await speak(caseId, voiceScript(proclamation)).catch((e) => { console.error("[voice]", e); return null; }) : null;
       if (audio) emit({ type: "audio", file: audio });
       emit({ type: "adjourned" });
       await notify(p, user, caseId, proclamation, lines, audio);
@@ -220,7 +221,7 @@ export function caseLink(caseId: string): string {
 async function notify(p: Promise_, user: User, caseId: string, pr: Proclamation | null, lines: string[], audio: string | null) {
   const link = caseLink(caseId);
   if (pr) {
-    await send(user.phone, [`${pr.headline}`, pr.proclamation, pr.roast[0] ?? "", pr.advice[0] ?? "", ...lines, pr.pepTalk ?? "", link].filter(Boolean).join("\n\n"), { userId: user.id, audioFile: audio });
+    await send(user.phone, [`${pr.headline}`, pr.proclamation, pr.roast[0] ?? "", pr.advice[0] ?? "", ...lines, pr.saying ?? "", pr.pepTalk ?? "", link].filter(Boolean).join("\n\n"), { userId: user.id, audioFile: audio });
   }
   for (const f of activeFriendsOf(user.id)) {
     await send(f.phone!, `${displayName(user)}'s promise to Uncle Dennis, "${p.title}": ${pr?.headline ?? "checked"}. ${pr?.roast[0] ?? ""}\n\n${link}\n\nReply STOP if you don't want these.`, { userId: user.id });

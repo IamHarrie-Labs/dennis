@@ -170,7 +170,7 @@ type Line = { w: "H" | "M" | "T" | "D"; t: string; v?: boolean } | { note: strin
 export const SHOWCASE_CASE = "53828a9988";
 const NIGHT: Line[] = [
   { note: "Dennis pulled gaearon's receipts", big: "0 COMMITS IN 7 DAYS" },
-  { w: "H", t: "Zero commits from gaearon in the window. The promise was three active days and 150 lines of real changes, and the count is 0 lines. Dennis is owed the full week and gaearon knows it." },
+  { w: "H", t: "Zero commits from gaearon in the window. The promise was three active days and 150 lines that count, and the count is 0 lines. Dennis is owed the full week and gaearon knows it." },
   { w: "M", t: "I'd love to hear if life got in the way, because that happens, but the work itself isn't there." },
   { w: "H", t: "Mercy, I'll grant that life happens, but nobody has shown me any life." },
   { w: "T", t: "Hale, I agree with the zero, but drop the 'gaearon knows it' part. Nobody can read what someone knows from a commit log." },
@@ -217,7 +217,7 @@ const STEPS = [
   { h: "The family argues", p: "Three rounds: a first take, a comeback at whoever they disagree with, and a final say. Hale is strict, Mercy is soft, Tim only trusts numbers." },
   { h: "Dennis makes the call", p: "Kept it, not quite, or you owe me. Then code checks his call against the receipts, and changes it on the page if the numbers don't back him up." },
   { h: "Your vault is saved or rolled back", p: "Each promise has its own vault on a Fly.io Sprite. A kept day becomes a checkpoint. A missed day gets rolled back, and what you skipped carries over with 20% extra." },
-  { h: "He texts you how it went", p: "A bit of teasing about the work, never about you, and advice you can use tomorrow. Plus a voice note. The friends you picked get a short version." },
+  { h: "He texts you how it went", p: "A bit of teasing about the work, never about you, and advice you can use tomorrow. He sends a voice note too, in his own voice." },
 ];
 
 const SCENE_TINT = ["", "", "white", "lilac", "white"];
@@ -235,7 +235,7 @@ const SCENES = [
    </div>`,
   `<div class="eyebrow">Uncle Dennis's call</div><p class="verdict-word">You owe me.</p>
    <div class="rows">${row("The family voted", "2 to 1")}${row("The receipts agree", "Yes")}</div>
-   <p class="say">Code checks the call against the receipts before anything happens.</p>`,
+   <p class="say">If the numbers say otherwise, the numbers win.</p>`,
   `<div class="eyebrow">Your vault, on its own Sprite</div><p class="big">Friday, taken back.</p>
    <div class="rows">${row("Wed, checkpoint v2", "Saved")}${row("Thu, checkpoint v3", "Restored")}${row("Fri, today's work", "taken back", "off")}</div>
    <p class="say">Tomorrow you owe 120 lines: today's 100 plus 20%.</p>`,
@@ -258,7 +258,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
     ["peach", "H", "The strict one", "Aunt Hale", "You said 100 lines. I counted. Don't make me count again.", "Owes Dennis"],
     ["", "M", "The soft one", "Grandma Mercy", "Life happens, sweetheart. Did you at least try?", "Not quite"],
     ["lilac", "T", "The numbers one", "Cousin Tim", "Feelings aren't receipts. 38 of 100 lines is 38%.", "The math"],
-    ["white", "D", "Makes the call", "Uncle Dennis", "I listen to all of them. Then I decide. Then I text you.", "The last word"],
+    ["white", "D", "Makes the call", "Uncle Dennis", "I hear them all out, then I text you.", "The last word"],
   ];
 
   return layout("Dennis", notch, `
@@ -268,7 +268,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
 
   <section class="lh">
     <h1 data-reveal style="--d:.08s">Make your uncle a <em>promise.</em></h1>
-    <p class="lede" data-reveal style="--d:.16s">Put your work up as collateral. Every night his family argues over whether you kept your word, and Uncle Dennis texts you the verdict.</p>
+    <p class="lede" data-reveal style="--d:.16s">Put your work up as collateral. Every night his family argues over whether you kept your word, and Uncle Dennis texts you how it went.</p>
     <div class="lh-cta" data-reveal style="--d:.24s">${demoBtn}<a class="btn line-btn" href="/case/${SHOWCASE_CASE}">See a real night</a></div>
     ${heroStage()}
   </section>
@@ -281,7 +281,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
 
   <section class="L-sec" id="family">
     <div class="L-head" data-reveal><div class="kicker">Who's at the table</div><h2 class="h-xl">Meet the family.</h2>
-      <p>They don't agree on much. That's the point.</p></div>
+      <p>They hardly ever agree, and Dennis likes it that way.</p></div>
     <div class="fam">${fam.map(([tint, i, role, name, quote, says], k) => `<div data-reveal style="--d:${(k * 0.08).toFixed(2)}s;height:100%">${card(
       `<div class="eyebrow">${role}</div><p class="big">${name}</p><p class="say">"${esc(quote)}"</p><div class="r"><span>Usually says</span><b>${says}</b></div>`, tint, corner(i, "initial"))}</div>`).join("")}</div>
   </section>
@@ -299,7 +299,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
       <div class="kicker">Got an excuse?</div>
       <h2 class="h-xl">Tell him. He'll check.</h2>
       <p class="lede">Text Dennis your excuse and the family hears it out. They see every excuse you've used before, and Dennis looks it up on the web. If they buy it, the day costs you nothing extra. You get one a week.</p>
-      <p class="fineprint">This one really happened. The outage was real. Google Docs wasn't affected.</p>
+      <p class="fineprint">This happened. Cloudflare did go down that day, but Google Docs kept working.</p>
     </div>
     <div data-reveal style="--d:.1s">${card(`<div class="eyebrow">The excuse</div><p class="big">"Google Docs was down because of the Cloudflare outage."</p>
       <div class="rows">${row("Was there a Cloudflare outage?", "Yes")}${row("Was Google Docs affected?", "No")}${row("The family", "2 believed it")}</div>
@@ -307,12 +307,12 @@ export function landing(error?: string, user?: { name: string } | null): string 
   </section>
 
   <section class="L-sec" id="sprites">
-    <div class="L-head" data-reveal><div class="kicker">Built on Fly.io Sprites</div><h2 class="h-xl">Your work really is the collateral.</h2>
-      <p>This isn't a points system. Dennis keeps a real copy of your work and acts on it every night.</p></div>
+    <div class="L-head" data-reveal><div class="kicker">Built on Fly.io Sprites</div><h2 class="h-xl">Your work is the collateral.</h2>
+      <p>Dennis keeps a copy of your work on a small computer of its own. Keep your word and he saves it. Miss a day and he rolls it back.</p></div>
     <div class="sprites">
       <div class="sp" data-reveal style="--d:0s"><b>1</b><h3>Sprite per promise</h3><p>Every promise gets its own vault: a small computer with your work cloned in.</p></div>
       <div class="sp" data-reveal style="--d:.08s"><b>↺</b><h3>Checkpoint or restore</h3><p>A kept day is saved as a checkpoint. A missed day rolls the vault back to the last good one.</p></div>
-      <div class="sp" data-reveal style="--d:.16s"><b>0</b><h3>AI or data keys on the box</h3><p>GitHub, Claude, Pinecone, Apify and the voice all go through Sprites connectors.</p></div>
+      <div class="sp" data-reveal style="--d:.16s"><b>0</b><h3>AI or data keys on the box</h3><p>The keys stay with Fly. Dennis borrows them through Sprites connectors.</p></div>
     </div>
     <p class="conn" data-reveal>GitHub, Anthropic, Pinecone, Apify, Fish Audio and OpenRouter, all through Sprites connectors.</p>
   </section>
@@ -335,7 +335,7 @@ export function landing(error?: string, user?: { name: string } | null): string 
   <section class="L-sec final" id="start">
     <div data-reveal>${card(`
       <div><div class="eyebrow">Start tonight</div><h2>Make him a promise.</h2>
-        <p class="say" style="margin-top:14px;font-size:16px;max-width:44ch">Start in your browser: you get your own private page, and Dennis's texts show up right on it. No password, no phone needed.</p></div>
+        <p class="say" style="margin-top:14px;font-size:16px;max-width:44ch">Start in your browser. You get a private page, and Dennis's texts land on it. You don't need a password or a phone.</p></div>
       <div class="side">
         <div class="btn-row">
           ${user ? `<a class="btn dark" href="/town">Open your page</a>`
