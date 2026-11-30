@@ -119,6 +119,26 @@ test("humanize strips the mechanical signs of machine writing", async () => {
   assert.deepEqual(humanizeDeep({ position: "paid", reason: "Moreover, it underscores the gap." }), { position: "paid", reason: "It shows the gap." });
 });
 
+test("Dennis reminds once in the afternoon if you're behind, and stays quiet once you're caught up", async () => {
+  const { createDemoUser } = await import("../src/accounts/accounts.ts");
+  const { createPromise, currentDay, addProof, deadlineOf, remind } = await import("../src/loans/promises.ts");
+  const { db } = await import("../src/lib/db.ts");
+  const u = createDemoUser();
+  const p = await createPromise(u, { title: "Gym", kind: "proof", amount: 2, days: 7, tz: "UTC", deadlineHour: 22, hiredPen: false });
+  db.prepare("UPDATE promises SET created_at = ? WHERE id = ?").run("2000-01-01T00:00:00.000Z", p.id);
+  const day = currentDay(p.id)!.day;
+  const deadline = deadlineOf(p, day).getTime();
+  assert.equal(await remind(p.id, new Date(deadline - 4 * 3_600_000)), null, "too early");
+  const text = await remind(p.id, new Date(deadline - 2 * 3_600_000));
+  assert.match(text ?? "", /Gym/);
+  assert.equal(await remind(p.id, new Date(deadline - 1 * 3_600_000)), null, "only once a day");
+
+  const q = await createPromise(u, { title: "Read", kind: "proof", amount: 1, days: 7, tz: "UTC", deadlineHour: 22, hiredPen: false });
+  db.prepare("UPDATE promises SET created_at = ? WHERE id = ?").run("2000-01-01T00:00:00.000Z", q.id);
+  addProof(q, "note", "read 20 pages");
+  assert.equal(await remind(q.id, new Date(deadlineOf(q, currentDay(q.id)!.day).getTime() - 2 * 3_600_000)), null, "caught up");
+});
+
 test("a promise made after tonight's check time starts tomorrow, so proof sent now still counts", async () => {
   const { createDemoUser } = await import("../src/accounts/accounts.ts");
   const { createPromise, currentDay, addProof } = await import("../src/loans/promises.ts");

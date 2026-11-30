@@ -81,12 +81,14 @@ The family started on free models from three different labs through OpenRouter. 
 
 Step by step:
 
+Before any of it, about three hours before the check, Dennis texts once if you're behind ("Gym. I need 2 proofs today and my phone's been quiet. You've got 3 hours."). If you've already sent everything, he stays quiet. It's written from your own numbers, no model involved.
+
 1. **Receipts.** Dennis gathers what you sent that day, or your commits for a code promise, and numbers each one. For code, lockfiles, build output, merge commits and whitespace-only changes don't count.
 2. **The argument.** Three rounds: a first take, a comeback aimed at whoever they disagree with, and a final say.
 3. **The call.** Dennis picks one of three: kept it, not quite, or you owe me. "Not quite" means you did some of it but not all, like 1 photo when you promised 2. What you did counts, and only the part you missed carries over to tomorrow.
 4. **The check.** Code, not a model, checks the call. A family member who cites a receipt that doesn't exist gets that line thrown out. If the call doesn't match the numbers (say, "kept it" with zero receipts), it's corrected on the page with the reason shown.
 5. **The vault.** A kept day becomes a checkpoint on your vault Sprite. A missed day rolls the vault back to the last good checkpoint, and what you skipped carries over with 20% extra, capped at three times the daily amount.
-6. **The message.** Dennis texts you how it went, teases the work (never you), and gives you one thing to try tomorrow, with a voice note. Friends you invited get a short version.
+6. **The message.** Dennis texts you how it went, teases the work (never you), and gives you one thing to try tomorrow, with a voice note. He ends with one odd saying of his own, read slowly ("When the kettle borrows slippers, even the goat waits for rain."), and a pep talk. Friends you invited get a short version.
 7. **Excuses.** Reply with one and the family hears it. They see your past excuses (from Pinecone) and a quick web fact-check (from Apify). If they buy it, the day costs nothing extra. You get one a week.
 
 <p align="center"><img src="media/diagrams/vault.png" alt="The vault: collateral locked, then each day is saved with a checkpoint or rolled back to the last good day" width="720"></p>

@@ -238,12 +238,64 @@ export function addProof(p: Promise_, kind: "photo" | "note", text: string, file
   return { day: row.day, count: proofsFor(p.id, row.day).length, owed: row.owed };
 }
 
+// ---------------------------------------------------------------- the afternoon reminder
+
+const REMIND_HOURS_BEFORE = Number(process.env.REMIND_HOURS_BEFORE ?? 3);
+const pick = <T>(list: T[], seed: string) => list[[...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % list.length];
+
+/**
+ * A few hours before the check, Dennis texts once if you're behind. Plain words from your own numbers,
+ * no model, so it costs nothing and can't go wrong. Returns what he sent, or null.
+ */
+export async function remind(promiseId: string, at = new Date()): Promise<string | null> {
+  if (!(REMIND_HOURS_BEFORE > 0)) return null;
+  const p = getPromise(promiseId);
+  if (!p || p.status !== "active" || inSession.has(p.id)) return null;
+  const row = currentDay(p.id) as (LedgerRow & { reminded_at: string | null }) | undefined;
+  if (!row || row.reminded_at) return null;
+  const deadline = deadlineOf(p, row.day).getTime();
+  const remindAt = deadline - REMIND_HOURS_BEFORE * 3_600_000;
+  // Not before the reminder time, not in the last 15 minutes, and not on a promise made after the reminder time.
+  if (at.getTime() < remindAt || at.getTime() > deadline - 15 * 60_000 || new Date(p.created_at).getTime() > remindAt) return null;
+  const mark = () => db.prepare("UPDATE ledger SET reminded_at = ? WHERE promise_id = ? AND day = ?").run(at.toISOString(), p.id, row.day);
+  const user = userById(p.user_id);
+  if (!user) return null;
+  const name = displayName(user);
+  const hour = hourLabel(p.deadline_hour);
+  const hoursLeft = Math.max(1, Math.round((deadline - at.getTime()) / 3_600_000));
+  const left = `${hoursLeft} hour${hoursLeft === 1 ? "" : "s"}`;
+  let text: string;
+  if (p.kind === "proof") {
+    const count = proofsFor(p.id, row.day).length;
+    if (count >= row.owed) { mark(); return null; } // all in already, so he stays quiet
+    const want = `${row.owed} ${unitWord(p, row.owed)}`;
+    text = count === 0
+      ? pick([
+          `${name}. "${p.title}". I need ${want} today and my phone's been quiet. You've got ${left}.`,
+          `Just checking, ${name}. "${p.title}", ${want} today, and I've got nothing yet. I look at ${hour}.`,
+          `${name}, it's me. ${want} for "${p.title}" by ${hour}. So far I've got zero. A photo will do.`,
+        ], p.id + row.day)
+      : pick([
+          `${count} of ${row.owed} in for "${p.title}". ${row.owed - count} more before ${hour}, ${name}.`,
+          `Good, ${count} down. ${row.owed - count} to go on "${p.title}". I check at ${hour}.`,
+        ], p.id + row.day);
+  } else {
+    text = `${name}, "${p.title}" is due at ${hour}. ${row.owed} ${unitWord(p, row.owed)} on ${p.repo}. I'll be reading the commits.`;
+  }
+  mark();
+  await send(user.phone, text, { userId: user.id });
+  return text;
+}
+
 // ---------------------------------------------------------------- the clock
 
 /** Holds every trial whose deadline has passed. Runs every minute and on start-up to catch up after sleep. */
 export function tick(): void {
   const due = db.prepare("SELECT id FROM promises WHERE status = 'active'").all() as Array<{ id: string }>;
-  for (const { id } of due) holdCourt(id);
+  for (const { id } of due) {
+    holdCourt(id);
+    remind(id).catch((e) => console.error("[remind]", e));
+  }
 }
 
 export function startClock(): void {

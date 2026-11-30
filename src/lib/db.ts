@@ -129,7 +129,8 @@ ensureColumn("cases", "promise_id", "TEXT");
 ensureColumn("cases", "day", "TEXT");
 ensureColumn("cases", "share_token", "TEXT");
 ensureColumn("cases", "audio", "TEXT");
-ensureColumn("promises", "vault_base", "TEXT"); // checkpoint taken when the collateral was first locked
+ensureColumn("promises", "vault_base", "TEXT");
+ensureColumn("ledger", "reminded_at", "TEXT"); // when Dennis sent the afternoon reminder for this day // checkpoint taken when the collateral was first locked
 
 export const now = () => new Date().toISOString();
 export const newId = (bytes = 6) => randomBytes(bytes).toString("hex");
