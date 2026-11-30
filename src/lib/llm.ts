@@ -100,6 +100,9 @@ async function askOpenAICompatible<S extends z.ZodType>(o: AskOptions<S>): Promi
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       model: o.model,
+      // Without a cap, OpenRouter prices every request as if the model could write its longest answer,
+      // and turns it away when the balance is low. Every answer here fits well inside this.
+      ...(o.provider === "openai" ? { max_completion_tokens: 2000 } : { max_tokens: 2000 }),
       response_format: {
         type: "json_schema",
         json_schema: { name: "answer", strict: true, schema: z.toJSONSchema(o.schema) },

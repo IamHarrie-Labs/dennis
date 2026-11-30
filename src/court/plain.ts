@@ -28,6 +28,10 @@ const SWAPS: Array<[RegExp, string]> = [
   [/\bno small feat\b/gi, "not nothing"],
   [/\bimpressive\b/gi, "good"],
   [/\bsolid\b/gi, "good"],
+  // The app's own words for the calls, in case they leak into what Dennis says.
+  [/\b(?:old )?partial days?\b/gi, "not-quite days"],
+  [/\bpartials\b/gi, "not-quite days"],
+  [/\bin default\b/gi, "owing me"],
 ];
 
 export function plain(text: string): string {

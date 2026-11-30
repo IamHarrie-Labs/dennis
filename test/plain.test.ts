@@ -11,6 +11,10 @@ test("chatbot words get cleaned out of what Dennis says", () => {
   assert.equal(plain("Honestly, I'm genuinely proud. Additionally, send the photo."), "I'm proud. Also, send the photo.");
 });
 
+test("the app's own words for the calls don't leak into what Dennis says", () => {
+  assert.equal(plain("Cousin Tim's waiting on those two partials. Prove him wrong."), "Cousin Tim's waiting on those two not-quite days. Prove him wrong.");
+});
+
 test("plain text passes through untouched", () => {
   const s = "Kid. You promised me 2 photos and I got one. Where's the other one?";
   assert.equal(plain(s), s);

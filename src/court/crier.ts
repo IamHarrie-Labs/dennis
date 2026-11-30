@@ -15,11 +15,18 @@ export const DENNIS =
   "Proud when they deliver, disappointed but not cruel when they don't. You've seen them grow up and you want them to win. " +
   "You talk to them directly, the way you'd text family. You can call them by their name or \"kid\". Say \"kept it\", \"not quite\" or \"you owe me\", never paid, partial or default.";
 
+/** Dennis's writer, with a second model behind it so a failed provider doesn't leave him on scripted lines. */
+export async function askDennis<S extends Parameters<typeof ask>[0]["schema"]>(o: Omit<Parameters<typeof ask<S>>[0], "provider" | "model">) {
+  const first = await ask<S>({ ...o, provider: config.models.crierProvider, model: config.models.crier });
+  const m = config.models;
+  if (!first.standin || (m.crierBackupProvider === m.crierProvider && m.crierBackup === m.crier)) return first;
+  console.warn(`[dennis] ${m.crierProvider}/${m.crier} failed, writing with ${m.crierBackupProvider}/${m.crierBackup}`);
+  return ask<S>({ ...o, provider: m.crierBackupProvider, model: m.crierBackup });
+}
+
 export async function proclaim(d: Dossier, ruling: Ruling, votes: Array<{ judge: string; vote: Vote }>) {
   const tally = votes.map((v) => `${v.judge}: ${v.vote.position} ("${v.vote.reason}")`).join("\n");
-  const r = await ask({
-    provider: config.models.crierProvider,
-    model: config.models.crier,
+  const r = await askDennis({
     schema: ProclamationSchema,
     system:
       `${DENNIS}\n\n` +

@@ -128,7 +128,7 @@ function historyExhibit(p: Promise_, row: LedgerRow): string {
   const rows = ledgerOf(p.id).filter((r) => r.verdict);
   const count = (v: string) => rows.filter((r) => r.verdict === v).length;
   const carried = row.owed - p.base_amount;
-  return `Day ${rows.length + 1} of ${p.days}. So far: ${count("paid")} paid, ${count("partial")} partial, ${count("default")} in default, ${count("excused")} excused. ` +
+  return `Day ${rows.length + 1} of ${p.days}. So far: ${count("paid")} kept it, ${count("partial")} not quite, ${count("default")} owed Dennis, ${count("excused")} excused. ` +
     `Today ${row.owed} ${unitWord(p, row.owed)} were owed${carried > 0 ? `, including ${carried} carried over from before, with the extra` : ""}.`;
 }
 

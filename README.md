@@ -70,7 +70,7 @@ Four people, and they don't agree on much. That's the point. If one model judged
 | Aunt Hale | Strict. Assumes you're stalling until the proof says otherwise. | Claude Haiku |
 | Grandma Mercy | Soft. Looks for honest effort and real reasons. | Claude Haiku |
 | Cousin Tim | Only trusts numbers. | Claude Haiku |
-| Uncle Dennis | Listens to all three, makes the call and writes to you. | Claude Sonnet |
+| Uncle Dennis | Listens to all three, makes the call and writes to you. | Claude Sonnet makes the call, GPT-5.6 Sol writes the message (Claude Sonnet steps in if GPT is down) |
 
 The family started on free models from three different labs through OpenRouter. The companies hosting those free models kept turning requests away when they got busy, and one reply took 39 seconds. On Haiku a whole night costs about a cent and Dennis texts you about 20 seconds after it starts. Each person is still two settings (`JUDGE_HALE_PROVIDER`, `JUDGE_HALE_MODEL`), so you can put anyone on another model.
 
@@ -118,12 +118,12 @@ A few things worth knowing:
 | Service | What it does | How it's reached |
 |---|---|---|
 | Fly.io Sprites | Runs Dennis. Holds each promise's vault, with checkpoints and restores. | Sprites API |
-| Anthropic | The family (Haiku), Dennis (Sonnet), photo descriptions | Sprites connector |
+| Anthropic | The family (Haiku), Dennis's call (Sonnet), photo descriptions | Sprites connector |
 | Fish Audio | Dennis's voice note every night | Sprites Custom API connector |
 | GitHub | Commits for code promises, and "done for you" draft pull requests | Sprites connector |
 | Pinecone | Remembers your past excuses | Sprites connector |
 | Apify | Fact-checks excuses with a web search | Sprites connector |
-| OpenRouter | Connected, ready to move anyone onto another lab's model | Sprites connector |
+| OpenRouter | Dennis's message (GPT-5.6 Sol), and ready to move anyone else onto another lab's model | Sprites connector |
 | Photon | Dennis's iMessage number, and the guest list people add themselves to | Project ID and secret |
 | Telegram | Dennis's Telegram bot, open to anyone | Bot token |
 

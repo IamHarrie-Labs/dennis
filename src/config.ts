@@ -64,6 +64,9 @@ export const config = {
     chief: env("CHIEF_JUSTICE_MODEL", "claude-opus-5-5"),
     crierProvider: env("CRIER_PROVIDER", "anthropic") as Provider,
     crier: env("CRIER_MODEL", "claude-opus-5-5"),
+    /** If Dennis's writer fails (no credit, provider down), this one writes the message instead of the scripted lines. */
+    crierBackupProvider: env("CRIER_BACKUP_PROVIDER", "anthropic") as Provider,
+    crierBackup: env("CRIER_BACKUP_MODEL", "claude-sonnet-5-5"),
   },
 };
 
